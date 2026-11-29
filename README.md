@@ -45,7 +45,7 @@ a framework that hides them would be worse than useless:
 |---|---|
 | **Diffraction** | Focusing to a 1 km spot at 40 AU requires an aperture of **6×10⁹ wavelengths**, at any frequency. Raising frequency does not relax the ratio — it shrinks the physical size that ratio corresponds to (1.2×10⁷ AU at 1 Hz; ~12 AU at 1 MHz). |
 | **Coupling** | A gravitational wave produces tidal *strain*, not net force. Momentum transfer requires absorption, and an asteroid's absorption cross-section is negligible. |
-| **Magnitude** | **−6.8 to +29.2 orders of magnitude** separate engineered sources from deflection-relevant power, depending on configuration — measured, not estimated (`tools/run_campaign.py`, R5). Radiated power scales as f⁶, making frequency the dominant lever by ~36 decades between 1 Hz and 1 MHz. ⚠️ **At the 10⁹ kg / 1 km / 1 MHz end the gap is *negative* — this wall does not bind there.** That does not imply feasibility: coupling still demands 14 decades and diffraction 8. *This row previously read "roughly 40 orders of magnitude"; the ledger does not reproduce that figure — see the 2026-08-03 note in `docs/CLAIMS.md`.* |
+| **Magnitude** | **+5.2 to +29.2 orders of magnitude** separate engineered sources from deflection-relevant power, depending on configuration — measured, not estimated (`tools/run_campaign.py`, R5). Radiated power scales as f⁶ at fixed size, making frequency the dominant lever until the speed of light caps the size. ⚠️ *Corrected 2026-11-28:* this row used to read −6.8 at its low end, from a "10⁹ kg / 1 km / 1 MHz" rod whose tips would move at 10.5 times light speed. The strongest element that obeys `v/c ≤ 0.1` at 1 MHz falls 5.2 decades short. *Earlier still, this row read "roughly 40 orders of magnitude"; the ledger does not reproduce that figure — see the 2026-08-03 note in `docs/CLAIMS.md`.* |
 
 **A wall is a finding, not a bug.** If a change makes one disappear, the change is presumed
 defective until proven otherwise. This rule is enforced in review.
@@ -146,10 +146,13 @@ Selected, all reproducible from the test suite:
   gravity tractor delivers 3.32 N against a ~43 N requirement — short by a factor of 13 —
   while radiative coupling is short by a factor of 10³². We report this because a framework
   that hid it would be worthless.
-- **One wall does not bind everywhere** (campaign R5): at 10⁹ kg / 1 km / 1 MHz the
-  *emission* gap goes **negative** by 6.75 decades. The concept still fails, on coupling
-  (14.0 decades) and diffraction (8.16) — but the honest statement is a range, not a single
-  number, and finding this forced a correction to our own README.
+- **No wall vanishes across the scoping set, though we once reported that one did** (campaign R5): we first reported
+  the *emission* gap going **negative** by 6.75 decades at 10⁹ kg / 1 km / 1 MHz. That source's
+  tips would move at 10.5 times light speed. The strongest element that obeys the speed limit at
+  1 MHz falls short by 5.2 decades, so the range is +5.2 to +29.2. Coupling at that source is
+  short by 26.0 decades and diffraction by 8.16. The range covers the scoping set only: a
+  2.4×10¹⁶ kg element at 1 kHz would close the emission gap within the speed limit, but nothing
+  could drive it and no material could take the stress (~10¹⁹ Pa).
 
 ### Findings of independent interest
 
@@ -202,6 +205,7 @@ src/gwtb/
   target/     geodesic deviation, coupling channels, deflection
   ledger/     feasibility gap report
   viz/        field slices, beam patterns, volumetric rendering
+  solarsystem/ JPL DE440 planets, relativistic propagation, array sites, engagement
 ```
 
 ⚠️ **`array/beamform.py` is deliberately two things at once.** Its scalar functions

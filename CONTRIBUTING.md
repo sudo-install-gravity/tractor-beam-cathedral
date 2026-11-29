@@ -17,7 +17,7 @@ Before writing physics code, confirm the governing equation, its primary source,
 **exact equation number**. "Blanchet ch. 3" is not a citation; "Blanchet eq. 3" is — an auditor
 must be able to open one page and check one line.
 
-Every public function in `src/gwtb/source/`, `propagate/`, `bodies/`, and `array/` carries:
+Every public function in `src/gwtb/source/`, `propagate/`, `bodies/`, `array/` and `solarsystem/` carries:
 
 ```python
 def strain_tt(q_ddot, r, n_hat):

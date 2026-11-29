@@ -95,6 +95,43 @@ the natural but wrong response would be to change the code.
 
 ---
 
+## ERR-003 — Folkner et al. (2014), Table 9: solar pole right ascension
+
+**Source:** Folkner, W.M. et al., IPN Progress Report 42-196 (2014). **Scope:** one table entry; its
+equations (27)–(28) are relied on.
+
+**As printed:** solar spin axis `α = 268.13°, δ = 63.87°`. **Correct:** `α = 286.13°` — digits
+transposed.
+
+**Verified:** (a) the Sun's equator is inclined 7.25° to the ecliptic; with 286.13° the pole gives
+7.252°, with 268.13° it gives 2.80°; (b) Park et al. (2021), the successor paper by the same group,
+prints 286.13° (text at eq. 39).
+Reproduce: `pytest tests/unit/test_solarsystem_units.py -k folkner_typo`.
+
+---
+
+## ERR-004 — Blanchet, arXiv:1310.1528: equation numbers *and a sign* depend on the arXiv version
+
+**Not an error in either edition; a trap in citing it without a version.** This project cites
+"Blanchet, *Living Rev. Relativ.* 17:2 (2014), arXiv:1310.1528, eqs. 1–4" with no version.
+
+| | v4 (2016; the 2014 review) | v6 (12 Jul 2024; the 2024 review) |
+|---|---|---|
+| Strain (quadrupole formula) | eq. 2, `+2G/c⁴R` | eq. 2, **`−2G/c⁴R`** — `h` is now the *gothic* metric perturbation |
+| Quadrupole moment | **eq. 3** | eq. 4 |
+| Luminosity | **eq. 4** | eq. 5 |
+| Eccentric-binary decay (73/24, 37/96) | **eq. 11** | eq. 12 |
+
+Both PDFs were downloaded and read 2026-11-23. A contributor following the bare arXiv link today
+lands on v6, finds eq. 3 is a projector and eq. 4 a moment, sees a minus sign in eq. 2, and concludes
+the code is wrong on three counts. It is not. **Cite `arXiv:1310.1528v4` explicitly** (new code does;
+the ~40 older citations are BACKLOG T-15.8). **Project record corrected:** HANDOVER.md's 2026-08-02 statement that this paper "does not contain the
+eccentric-orbit decay formula at all" is **false for both versions** — v4 prints it as eq. 11, v6 as
+eq. 12. T-12.2 therefore had an open citation available all along; its Kowalska et al. citation is
+also correct and stands. (The first draft of this entry repeated the error for v4; caught in review.)
+
+---
+
 ## Verification method
 
 Both entries were established by differentiating the source's own upstream definition

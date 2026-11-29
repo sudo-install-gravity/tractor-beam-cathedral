@@ -46,23 +46,26 @@
   "emission_across_scoping_set": {
     "10 t rod, 10 m, 1 kHz": {
       "luminosity_W": 7.5e-20,
+      "peak_v_over_c": 0.00010479225109758407,
       "gap_decades": 29.24878350812924,
       "impulse_gap_decades": 29.24878350812924
     },
     "1e9 kg, 1 km, 1 kHz": {
       "luminosity_W": 0.075,
+      "peak_v_over_c": 0.010479225109758409,
       "gap_decades": 11.248783508129238,
       "impulse_gap_decades": 11.248783508129238
     },
-    "1e9 kg, 1 km, 1 MHz": {
-      "luminosity_W": 7.5e+16,
-      "gap_decades": -6.751216491870762,
-      "impulse_gap_decades": -6.751216491870762
+    "strongest speed-limited element at 1 MHz (2.4e+07 kg osmium pair)": {
+      "luminosity_W": 78120.75584492108,
+      "peak_v_over_c": 0.04411269282705661,
+      "gap_decades": 5.2310783349377585,
+      "impulse_gap_decades": 5.2310783349377585
     }
   },
   "emission_headline_config": "10 t rod, 10 m, 1 kHz",
   "emission_gap_range_decades": [
-    -6.751216491870762,
+    5.2310783349377585,
     29.24878350812924
   ],
   "diffraction_restated": {
@@ -79,21 +82,37 @@
       "1 MHz": 12.339385260885699
     }
   },
-  "walls_that_vanished": [
-    "emission (1e9 kg, 1 km, 1 MHz)"
-  ],
+  "walls_that_vanished": [],
   "investigation": {
-    "finding": "The emission gap goes NEGATIVE (-6.75 decades) for the 1e9 kg / 1 km / 1 MHz configuration: radiated momentum flux P/c ~ 2.5e8 N against a ~43 N requirement.",
-    "is_this_a_defect": "No -- it is PHYSICS.md section 8's own tabulated value, and it is what the omega^6 scaling means: ~36 decades between 1 Hz and 1 MHz operation. The emission row is simply not the binding constraint at high frequency.",
+    "finding": "No wall vanishes across the scoping set. Until 2026-11-28 (T-15.9) this campaign reported the emission gap going NEGATIVE (-6.75 decades) for a '1e9 kg / 1 km / 1 MHz' rod. That rod's tips move at omega L / 2 = 10.5 c: it was not a hard-to-build source but an impossible one, and the vanished wall was an artifact of evaluating the quadrupole formula outside its domain.",
+    "replacement": {
+      "configuration": "strongest speed-limited element at 1 MHz (2.4e+07 kg osmium pair)",
+      "total_mass_kg": 23874050.884803176,
+      "sphere_radius_m": 5.015302041582404,
+      "half_separation_m": 7.120070879604769,
+      "amplitude_m": 2.1047688338128276,
+      "peak_v_over_c": 0.04411269282705661,
+      "luminosity_W": 78120.75584492108,
+      "peak_inertial_stress_Pa": 9.414070906601748e+18,
+      "limits_not_enforced": "material strength, self-gravity. Peak inertial stress rho R a is 9.4e+18 Pa, about nine decades above any known material, so the +5.23-decade row is a floor under idealised matter.",
+      "rule": "largest_physical_element at 1 MHz, osmium density, v/c <= 0.1, outermost matter within 0.095 of the 2f wavelength, mass chosen to maximise luminosity (strongest_physical_element)"
+    },
+    "superseded_value": {
+      "configuration": "1e9 kg, 1 km, 1 MHz rod",
+      "luminosity_W": 7.5e+16,
+      "tip_v_over_c": 10.479225109758408,
+      "gap_decades": -6.751216491870762
+    },
+    "scope_of_the_range": "A range over THIS scoping set, not a bound over all sources. At fixed validity limits the strongest element's power scales as density^2 / frequency^4, so an unconstrained-mass element at 1 kHz (2.4e16 kg of osmium, 1e4 times the target's mass) would reach 7.8e16 W inside v/c <= 0.1: an emission gap of -6.77 decades, essentially the withdrawn -6.75. So the emission wall does not bind against every source that obeys the speed limit. It binds against every source in this set; the cases that escape it hit the transducer wall (C-1) and material strength (same 9.4e18 Pa stress) instead.",
     "why_it_does_not_imply_feasibility": [
-      "COUPLING still binds, and it is the wall that kills this: radiated momentum flux is not delivered force. The asteroid must ABSORB the wave, and R6 measures that channel 32 decades short.",
+      "COUPLING binds hardest: radiated momentum flux is not delivered force, and the asteroid must ABSORB the wave.",
       "DIFFRACTION still binds at 8.16 decades -- the flux cannot be put on a 1 km target at 40 AU.",
-      "The TRANSDUCER problem is out of scope by charter (conjecture C-1): nothing can make a 1e9 kg, 1 km body oscillate at 1 MHz."
+      "The TRANSDUCER problem is out of scope by charter (conjecture C-1)."
     ],
-    "consequence_for_the_manuscript": "Report the emission gap as a RANGE over the scoping set, never as a single number, and never quote the 1 MHz row without the three caveats above."
+    "consequence_for_the_manuscript": "Report the emission gap as a RANGE over the scoping set, never as a single number, and say it is a range over that set, not over all physical sources."
   },
   "figures": [
     "fig7_walls.png"
   ],
-  "verdict": "CONFIRMED WITH FLAGGED FINDING"
+  "verdict": "CONFIRMED"
 }

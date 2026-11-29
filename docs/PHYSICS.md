@@ -590,7 +590,12 @@ figures:
 |---|---|---|
 | 10 t rod, 10 m, 1 kHz | 7.5×10⁻²⁰ W | 2.5×10⁻²⁸ N |
 | 10⁹ kg, 1 km, 1 kHz | 7.5×10⁻² W | 2.5×10⁻¹⁰ N |
-| 10⁹ kg, 1 km, 1 MHz | 7.5×10¹⁶ W | 2.5×10⁸ N |
+| Strongest speed-limited element at 1 MHz (2.4×10⁷ kg osmium pair, §11.7) | 7.8×10⁴ W | 2.6×10⁻⁴ N |
+
+⚠️ **Until 2026-11-28 the third row was "10⁹ kg, 1 km, 1 MHz" at 7.5×10¹⁶ W.** That rod's tips move
+at `ωL/2 = 10.5 c`; the formula above does not know the speed limit. Its ω⁶ holds only at fixed
+size: once `v/c` and the long-wave limit bind, lengths fall as 1/f and the strongest element's
+power falls as f⁻⁴ (§11.7).
 
 For comparison: a 1 km asteroid (1.4×10¹² kg) needs ~1.4×10¹⁰ N·s for 0.01 m/s — about 43 N
 sustained over 10 years. DART delivered ~1.2×10⁷ N·s.
@@ -776,6 +781,175 @@ and like it, an algebraic identity rather than a fitted tendency.
 ⚠️ **This closes no gap.** The best case anywhere in the 432-cell grid is still short by **29.0
 decades**. B-9 tells you that one obvious lever — detect earlier — does not move the requirement
 at all, which narrows the search space rather than widening it.
+
+---
+
+## 11. The solar-system environment (Sprint 15)
+
+§§1-10 treat source, path and target in empty space. This section says what is added when all three
+sit in the real solar system (`gwtb.solarsystem`, [ADR-0009](adr/0009-solar-system-engine.md)).
+
+### 11.1 Equations of motion
+
+Planet, Moon and Sun positions are **not computed**: they are JPL DE440 (Park et al. 2021), read from
+its Chebyshev kernels. The array and the target are test particles moving under the
+Einstein-Infeld-Hoffmann point-mass acceleration with β = γ = 1
+(*Folkner et al., IPN PR 42-196 (2014), eq. 27; identical in the LaTeX of Holman et al.,
+arXiv:2303.16246, eq. 2 — both read at source 2026-11-23*), plus solar J₂ and Earth J₂–J₄
+(*Folkner eq. 28, zonal part*) and solar frame dragging (*Park et al. eqs. 37–39*).
+
+Particles are integrated **relative to the Sun**, subtracting the acceleration of the Sun due to
+exactly the modelled bodies. [ADR-0009](adr/0009-solar-system-engine.md) records the measurement
+that forced this.
+
+### 11.2 The L4 site (claim B-10)
+
+For two primaries of masses `m₁, m₂` and a massless third body at equal distance `d` from both and
+from which they subtend 60°, with `r₂` the vector from `m₁` to `m₂` and `R` the +60° rotation, the
+third body's position relative to `m₁` is `R r₂`. Its relative acceleration is
+
+```
+−G m₁ R r₂/d³ − G m₂ (R r₂ − r₂)/d³ − G m₂ r₂/d³  =  −G(m₁+m₂) R r₂/d³        (11.1)
+```
+
+which is `R` applied to the primaries' own relative acceleration `−G(m₁+m₂) r₂/d³`. So `R r₂(t)`
+solves the equations of motion whenever `r₂(t)` does: **for any Kepler orbit, not only a circular
+one.** This is Lagrange's result; no numbered open-access statement of the elliptic case was found
+(INDEX.md OQ-8), so it carries its derivation.
+
+> **Reducing limit.** The circular case is the textbook L4. **Validated:** Sun + EMB + particle stay
+> equilateral to 1e-9 over 2 yr of the real, eccentric orbit
+> (`test_l4_is_exact_in_the_three_body_problem`).
+
+In the full solar system L4 is not an equilibrium. The propagated site stays within 59.91°–60.00° of
+Earth over the 20-yr engagement; that is an output, not an assumption.
+
+### 11.3 The emitter (claim B-11)
+
+Two spheres of total mass `M` at `±(x₀ + A sin ωt) u`. With `I = M x²`, the trace-free moment is
+`Q = I(uu − 1/3)`, `Q⃛_ij Q⃛_ij = ⅔ I⃛²`, and [B] v4 eq. 4 gives
+
+```
+P = (2/15)(G/c⁵) M² ω⁶ (2 x₀²A² + 8 A⁴)                                        (11.2)
+```
+
+with lines at both `f` (∝ x₀A) and `2f` (∝ A²). The second sphere is the reaction mass; the centre of
+mass is fixed identically, so there is no dipole to stamp.
+
+> **Reducing limit → A-3.** Equation 11.2 equals the cycle average of `luminosity(Q⃛)` evaluated
+> from the point-mass kinematics of B-6, to 1e-12; and the sphere-integrated flux equals it to 9e-15.
+
+**Three limits are enforced in code**, because the quadrupole formula enforces none of them: `v < c`
+(raises), `v/c ≤ 0.1` (warns), source extent < 0.1 of the **2f** wavelength (warns). Spheres may not
+overlap each other; a neighbouring element is avoided only through the `max_reach` argument, which
+the campaign sets to 0.45 of the pitch.
+
+⚠️ **§8's former third scoping row violated the first.** A 1 km rod at 1 MHz has tip speed
+`ωL/2 = 10.5 c`. Its 7.5×10¹⁶ W was not a hard-to-reach luminosity; it belonged to no possible
+object. Replaced on 2026-11-28; see §11.7.
+
+### 11.4 Light time and per-element phase (claim B-12)
+
+Emission events are found by Newton iteration on `c(t_r − t_e) = |x_r(t_r) − x_e(t_e)|` along the
+propagated paths. Element-to-element path differences are *never* obtained by subtracting ranges:
+
+```
+δL_n = −n̂·d_n + (|d_n|² − (n̂·d_n)²)/(2r) + O(d³/r²)                            (11.4)
+```
+
+> **Reducing limit → A-8.** Dropping the second term gives the plane-wave phase of the array factor.
+> **Validated** against 80-digit arithmetic at 40 AU, where direct FP64 subtraction has a 1 mm
+> granularity, ~300× the entire effect.
+
+### 11.5 Flux and push
+
+The cycle-averaged flux is `c³/(32πG) ⟨ḣ_ij ḣ_ij⟩` (*[FH] eq. 5.38 with c³/G restored; reproduces
+[FH] eq. 5.41's 1.5 mW/m² as 1.585, i.e. to their truncation; the decisive
+check is that its sphere integral equals the quadrupole luminosity to 9e-15*). The push on the target is this flux times its geometric disc over `c`:
+the same deliberately generous upper bound as `channel_absorption` — **perfect absorption, which no
+solid body approaches.** Displacement at Earth encounter comes from the *linearised* equations
+forced by that push, not from differencing trajectories; it is evaluated 3 days out and carried to
+Earth by its own velocity.
+
+### 11.6 What embedding the array in the solar system showed
+
+Numbers from `docs/solarsystem/results.json` (pinned to this table by
+`test_physics_table_matches_the_results_file`); synthetic 1 km impactor, 40 AU to Earth in 20 yr,
+needing 6 644 km. "Decades short" for a drive is an upper bound **for this one 64-element array**,
+granting perfect absorption, pointing and phasing; it is not a bound over all designs.
+
+| | Sun-Earth L4 | Outer, 40 AU |
+|---|---|---|
+| Range to target, start → end | 40.6 → 1.02 AU | 35.8 → 39.5 AU |
+| 100 kHz drive, decades short | **19.1** | **20.3** |
+| 1 kHz drive, decades short | 28.2 | 29.4 |
+| 1 MHz drive (2×10⁶ kg elements), decades short | 22.5 | 23.7 |
+| Array's static gravity (target minus Earth), decades short | **12.6** | **14.2** |
+| Self-gravity ÷ solar tide (10⁹ kg elements) | 545 | 2.7×10⁷ |
+| First contact, uncontrolled: 1 kHz / 100 kHz / 1 MHz elements | 14.4 / 34.5 / 762 h | 14.4 / 34.5 / 806 h |
+
+1. **The dominant disturbance on the array is the array.** Its own gravity exceeds the Sun's tide by
+   545× at 1 AU and 10⁷× at 40 AU. With 10⁹ kg elements it self-collides within a day and a half, or
+   within 15 h for the long-stroke 1 kHz elements, whose tips start only 125 m apart. Holding a corner
+   element costs 192 N continuously: **121 m/s of Δv and 1.2×10¹¹ N·s of impulse per element over the
+   engagement.** Uncontrolled, the 100 kHz array also loses λ/16 phase alignment in 12 h. (The 1 MHz
+   figures run to 9% of an orbit, past the frozen-tide approximation's comfort.)
+2. **Site choice moves the answer by about 1.2 decades**, not more, in favour of L4: the target comes
+   to it.
+3. **At either site the array's static Newtonian pull moves the target ~10⁶ times more than its best
+   radiative push**, even granting perfect absorption (B-5, now in situ). The figure is target minus
+   Earth, with the array's pull on Earth and Sun included. *Corrected in review:* the first version
+   counted the target only and was 13× too small at L4, where the array pulls Earth as hard as the
+   target.
+4. **Doppler and point-ahead are real but harmless here.** |Δf/f| ≤ 1.4×10⁻⁴; aim-ahead ≤ 2×10⁻⁴ rad
+   against a 14° beam. They would matter for exactly the aperture C-3 says the concept needs.
+5. **The planets out-radiate this model's 1 kHz array in total power.** The solar system emits 6.3 kW
+   (Sun–Jupiter 5.29 kW), at ~10⁻⁸ Hz. Sixty-four isolated 1 kHz elements would emit 0.72 W; because
+   that array is far smaller than a wavelength and driven in phase, the coherent total is N²P₁ = 46 W.
+   Powers, not like-for-like signals.
+6. **Every drive assumes impossible matter.** Inertial stress scales `ρRa`: 4×10¹⁵ Pa at 1 kHz,
+   7×10¹⁸ Pa at 100 kHz, 9×10¹⁸ Pa at 1 MHz. The transducer wall (C-1) is why these are called drives
+   and not designs.
+7. **Grating lobes.** At 1 MHz the pitch is 8.3 wavelengths of the 2f line, so the array has grating
+   lobes; "beam" figures use the project's circumscribed-diameter convention (12.4 km), up to √2
+   optimistic for an 8.75 km square.
+
+### 11.7 Resolved finding: the 1 MHz scoping row (T-15.9, 2026-11-28)
+
+`tools/run_campaign.py` carried 7.5×10¹⁶ W into R5 (the **−6.75-decade** end of the emission range)
+and into the Fig. 7 coupling bar (14.0 decades). Both rested on a superluminal source. With the
+owner's approval the row is replaced by `strongest_physical_element` at 1 MHz: the
+`largest_physical_element` of whichever mass radiates most, with osmium density, `v/c ≤ 0.1` and
+all matter inside 0.095 of the 2f wavelength. The result is a 2.4×10⁷ kg pair of 5.0 m spheres, peak
+`v/c` 0.044, radiating 7.8×10⁴ W.
+
+| | Before | After |
+|---|---|---|
+| Emission range over the scoping set | −6.75 to +29.25 decades | **+5.23 to +29.25** |
+| Fig. 7 coupling bar | 14.0 decades | **26.0** |
+| R5 verdict | CONFIRMED WITH FLAGGED FINDING | CONFIRMED, no wall vanished |
+
+**Scaling.** With the limits binding, every length scales as 1/f and the optimal mass as ρ/f³, so
+`P ∝ m²L⁴ω⁶ ∝ ρ²/f⁴` (tested to 1e-6 between 100 kHz and 1 MHz). **Lower frequency radiates more**,
+the reverse of the fixed-size ω⁶ lever, so the emission range is a range over *this scoping set*,
+not a bound over all sources. A 2.4×10¹⁶ kg osmium element at 1 kHz (10⁴ times the target's mass)
+reaches 7.8×10¹⁶ W inside both limits: an emission gap of **−6.77 decades**, essentially the withdrawn
+−6.75. **The emission wall therefore binds against every source in the scoping set, not against
+every source that obeys the speed limit.** What stops that element is the transducer wall (C-1) and
+material strength, not the emission row.
+
+**"Speed-limited", not "physical".** Neither element respects material strength: the optimum's peak
+inertial stress `ρRa` is 9.4×10¹⁸ Pa at every frequency, about nine decades beyond any material.
+The +5.23 decades is therefore a floor under idealised matter, the conservative direction for a wall.
+
+**Unchanged:** R6 and R8 use 7.5×10⁻² W, the 1 kHz rod (peak `v/c` 0.010), so their numbers stand.
+The label mismatch noted on 2026-11-23 stays: the array campaigns run at 1 MHz while R6 and R8 use the
+1 kHz rod's luminosity. The solar-system model's "1 MHz (light)" drive uses 2×10⁶ kg elements,
+1.1 decades below the optimum; its §11.6 figures are therefore not the 1 MHz best case.
+`test_no_campaign_configuration_is_superluminal` reads the committed R5, R6, R8 and solar-system
+outputs and fails on any source above `v/c = 0.1`. It reads outputs, not code: a reintroduced row
+fails it only once the campaign is re-run (R5 itself raises at `v/c ≥ 1`). The two rod rows' `v/c`
+values are computed by hand from their stated sizes, so a mis-stated size would pass both guards.
 
 ---
 

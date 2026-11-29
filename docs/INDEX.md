@@ -138,6 +138,27 @@ extension of a cited result), `CONJECTURE` (not yet grounded).
 | EQ-052 | Radiated-power frequency sweep (f⁶ corollary of quadrupole luminosity) | [B] eq. 4 (VERIFIED at EQ-006); the f⁶ scaling is a corollary for a sinusoidal drive, not a new equation | `array/focus.py:band_sweep` (T-10.5) | `tests/unit/test_focus_trajectory.py` | DERIVED |
 | EQ-053 | Required-aperture trade surface `D(f) = FWHM_COEFFICIENT·(c/f)·r/w` | This project's own construction, eq. n/a — algebraic inversion of `spot_size` (EQ-033); introduces no new equation | `array/focus.py:trade_surface` (T-10.6) | `tests/unit/test_focus_trajectory.py` | DERIVED — this is the **diffraction wall** (claim B-3) in solved-for-D form; if a change makes it shrink, suspect the change (rule 5) — derivation: `PHYSICS.md` §8.1 |
 | EQ-054 | Spin-2 array alignment tolerance, with its finite-`N` bias: `E[gain/N²] = exp(−4σ²) + (1−exp(−4σ²))/N` | [ADR-0003](adr/0003-spin2-superposition.md) §3 for the `exp(−4σ²)` law, **as amended 2026-08-03** for the bias term. **Finite-N skeleton is citable: D'Addario, L. R., *IPN Progress Report* 42-175, JPL/Caltech (2008), eq. 5** — `P/P_max = (1/N²)[N + N(N−1)e^(−σ₀²)] = (1/N)(1−e^(−σ₀²)) + e^(−σ₀²)`, algebraically identical to `μ² + (1−μ²)/N`; open access, verified 2026-08-03 by reading the PDF directly. ⚠️ **Ruze (1966) is NOT the precedent** — D'Addario's own eq. 6 is the `N → ∞` reduction it attributes to Ruze, so Ruze covers the limit only. The **spin-2 content stays ours** | *(no `src/` function — an ADR result asserted directly by test, as EQ-007 is)*; evidence in `scratchpad/spike_b1_alignment_bias.py` | `tests/unit/test_superposition.py` | DERIVED — ⚠️ **`exp(−4σ²)` alone is the `N → ∞` limit.** The bias is *positive*, so a finite array beats the bare law slightly; the σ ≤ 2.87° / 1% requirement is a statement about the limit and is asserted analytically. **Do not simplify the `1/N` term away** — at σ ≲ 5° no tolerance can detect its absence, which is why a named positive control guards it |
+| EQ-055 | EIH n-body acceleration, β = γ = 1 | Folkner et al., IPN PR 42-196 (2014), eq. 27 — VERIFIED at source 2026-11-23 | `solarsystem/forces.py:acceleration` | `tests/benchmarks/test_solarsystem.py::test_horizons_agreement_with_horizons_own_simplifications` | VERIFIED |
+| EQ-056 | Zonal-harmonic acceleration | Folkner et al. (2014), eq. 28, zonal part (reaction on the point mass) | `solarsystem/forces.py:acceleration` | `tests/unit/test_solarsystem_units.py::test_zonal_term_is_the_gradient_of_its_potential` | VERIFIED |
+| EQ-057 | Solar Lense–Thirring | Park et al., AJ 161:105 (2021), eqs. 37–39 | `solarsystem/forces.py:acceleration` | `tests/benchmarks/test_solarsystem.py::test_mercury_pins_solar_j2_and_frame_dragging` | VERIFIED |
+| EQ-058 | Gravity-gradient tensor | Rein & Tamayo, arXiv:1603.03424, eq. 23 (read via HTML by `researcher`) | `solarsystem/forces.py:gravity_gradient` | `tests/benchmarks/test_solarsystem.py::test_gradient_is_tracefree_and_matches_differences` | VERIFIED |
+| EQ-059 | L4 as a rotated Kepler orbit | This project, PHYSICS.md eq. 11.1 (claim B-10) | `solarsystem/sites.py:sun_earth_l4` | `tests/benchmarks/test_solarsystem.py::test_l4_is_exact_in_the_three_body_problem` | DERIVED |
+| EQ-060 | Counter-oscillator luminosity | This project, PHYSICS.md eq. 11.2 (claim B-11), from [B] v4 eq. 4 | `solarsystem/emitter.py:CounterOscillator.mean_luminosity` | `tests/unit/test_solarsystem_units.py::test_mean_luminosity_matches_cycle_average` | DERIVED |
+| EQ-061 | Differential path length | This project, PHYSICS.md eq. 11.4 (claim B-12) | `solarsystem/engagement.py:differential_path` | `tests/unit/test_solarsystem_units.py::test_differential_path_resolves_what_subtraction_cannot` | DERIVED |
+| EQ-062 | GW energy flux, SI | [FH] eq. 5.38, c³/G restored; checked against eq. 5.41 | `solarsystem/engagement.py:wave_flux` | `tests/unit/test_solarsystem_units.py::test_flux_over_a_sphere_equals_luminosity` | VERIFIED |
+| EQ-063 | Eccentric-binary GW luminosity | Blanchet arXiv:1310.1528v4 eq. 11 (eccentricity factor, printed for dP/dt) × B-6 circular form | `solarsystem/background.py:kepler_luminosity` | `tests/benchmarks/test_solarsystem.py::test_sun_jupiter_gravitational_luminosity` | VERIFIED |
+| EQ-064 | Uniform-sphere free-fall time | Obreschkow, arXiv:2401.05445v4, eqs. 4, 17 (read via HTML by `researcher`) | `solarsystem/sites.py:collapse_time` | `tests/unit/test_solarsystem_units.py::test_collapse_time_is_the_uniform_sphere_value` | VERIFIED |
+| EQ-065 | Light-time condition, kinematic Doppler ratio, point-ahead | [B] v4 eq. 2 (retarded time); Doppler and point-ahead are its derivative and geometry (this project) | `solarsystem/engagement.py:solve_light_time` | `tests/unit/test_solarsystem_units.py::test_light_time_satisfies_the_null_condition_and_doppler` | DERIVED |
+| EQ-066 | Counter-oscillator `Q̈`, `Q⃛`, line amplitudes | [B] v4 eq. 3 | `solarsystem/emitter.py:CounterOscillator.line_amplitudes` | `tests/unit/test_solarsystem_units.py::test_line_amplitudes_match_a_fourier_transform` | DERIVED |
+| EQ-067 | Luminosity from ephemeris states | [B] v4 eq. 4 | `solarsystem/background.py:instantaneous_luminosity` | `tests/benchmarks/test_solarsystem.py::test_sun_jupiter_gravitational_luminosity` | VERIFIED |
+| EQ-068 | Focused strain, N × one element | [B] v4 eq. 2, by linearity | `solarsystem/engagement.py:focused_strain` | `tests/unit/test_solarsystem_units.py::test_focused_strain_and_mean_flux` | DERIVED |
+| EQ-069 | Scalar coherent gain ⚠️ spin-1 sum, co-oriented elements only | Orfanidis eq. 19.4.1, licensed by ADR-0003 | `solarsystem/engagement.py:coherent_gain` | `tests/unit/test_solarsystem_units.py::test_coherent_gain_is_n_squared_on_focus_and_falls_off_it` | VERIFIED |
+| EQ-070 | TT fraction | [FH] eq. 4.22 | `solarsystem/engagement.py:tt_fraction` | `tests/unit/test_solarsystem_units.py::test_transverse_axis_maximises_radiation_and_axial_radiates_nothing` | VERIFIED |
+| EQ-071 | Cycle-averaged flux at focus, both lines | [FH] eq. 5.38 × [B] v4 eq. 2 | `solarsystem/engagement.py:mean_flux_at_focus` | `tests/unit/test_solarsystem_units.py::test_focused_strain_and_mean_flux` | DERIVED |
+| EQ-072 | State transition matrix; forced linear response | Rein & Tamayo eq. 5, eq. 6, eq. 23 | `solarsystem/propagation.py:propagate_with_stm` | `tests/benchmarks/test_solarsystem.py::test_stm_matches_finite_differences_and_is_symplectic` | VERIFIED |
+| EQ-073 | Formation dynamics | Rein & Tamayo eq. 19 and eq. 23 | `solarsystem/sites.py:formation_free_drift` | `tests/unit/test_solarsystem_units.py::test_two_bodies_collapse_in_the_kepler_time` | VERIFIED |
+| EQ-074 | Ecliptic → ICRF | Park et al. (2021) eq. 24, constant term | `solarsystem/sites.py:ecliptic_to_icrf` | `tests/unit/test_solarsystem_units.py::test_solar_pole_inclination_rejects_the_folkner_typo` | VERIFIED |
+| EQ-075 | Newtonian jerk | Rein & Tamayo eq. 23 contracted with relative velocity | `solarsystem/background.py:newtonian_jerks` | `tests/unit/test_solarsystem_units.py::test_jerk_is_the_derivative_of_acceleration` | DERIVED |
 
 **Citations verified 2026-07-26** for all Sprint 1 equations (EQ-001–007); **2026-07-27** for
 the Sprint 4/5/9/6/11/3/8/2 additions above (EQ-008–023). Sources are open access with
@@ -365,6 +386,13 @@ than closed by inventing a claim ID to point at. See `PHYSICS.md` §10.2/§10.3.
 | `viz/volume.py` | 3D volumetric field rendering | **live** — `render_volume` (T-7.7). Optional `pyvista` dependency: **returns `None` with a message** when absent, does not raise | optional: `pyvista` |
 | `viz/export_vtk.py` | ParaView/VTK `.vti` export | **live** — `export_field` (T-7.8). Optional `pyvista` dependency: **raises `RuntimeError`** when absent — note this deliberately differs from `render_volume`'s degrade-quietly path | optional: `pyvista` |
 | `core/validation.py` | ADR-0002 shape/dtype/unit-vector guards | **live** — `as_masses`, `as_body_array`, `as_tensor_3x3`, `as_unit_vector`, `as_float64`, `UNIT_TOL` (the ADR-0002 §3 unit-vector tolerance, 1e-12) | — |
+| `solarsystem/ephemeris.py` | DE440 + SB441-N16 reader (ICRF, TDB, SI) | **live** — `Ephemeris`, `BodyStates`, `EphemerisRangeError`, `kernel_dir`, `read_gm_table`, `jd_tdb_to_seconds`, `seconds_to_jd_tdb`; constants `ASTEROID_IDS`, `DAY_S`, `J2000_JD`, `MAJOR_BODIES`, `N_MAJOR`, `R_SUN`, `J2_SUN`, `R_EARTH`, `J2_EARTH`, `J3_EARTH`, `J4_EARTH`, `SUN_POLE_RA_DEG`, `SUN_POLE_DEC_DEG`, `SUN_ROTATION_DEG_PER_DAY`, `SUN_POLAR_MOMENT_FACTOR` (Sprint 15) | `jplephem`, `numba` (external); kernels in `data/kernels` |
+| `solarsystem/forces.py` | EIH, zonals, frame dragging, gravity gradient | **live** — `ForceModel`, `acceleration`, `gravity_gradient`, `nbody_acceleration`; presets `NEWTONIAN`, `HORIZONS_COMPAT`; `SUN_POLE`, `EARTH_POLE` | `core`, `ephemeris`; `numba` (external) |
+| `solarsystem/propagation.py` | Trajectories, STM, linearised response, N-body | **live** — `Trajectory`, `propagate_particle`, `propagate_with_stm`, `linear_response`, `propagate_nbody`, `RTOL` | `core`, `ephemeris`, `forces`; `scipy` (external) |
+| `solarsystem/emitter.py` | Massive radiating element with enforced physical limits | **live** — `CounterOscillator`, `largest_physical_element`, `strongest_physical_element` (T-15.9), `SuperluminalSourceError`, `SlowMotionAssumptionWarning`, `SLOW_MOTION_LIMIT`, `LONG_WAVE_LIMIT` | `bodies`, `core`; `scipy` (external) |
+| `solarsystem/sites.py` | Array sites, synthetic threat, formation dynamics | **live** — `sun_earth_l4`, `circular_site`, `ecliptic_to_icrf`, `synthetic_impactor`, `SampledPath`, `propagate_path`, `FormationDrift`, `formation_free_drift`, `holding_acceleration`, `collapse_time`, `OBLIQUITY_J2000` | `core`, `ephemeris`, `forces`, `propagation`; `scipy` (external) |
+| `solarsystem/engagement.py` | Light time, differential paths, strain, flux | **live** — `LightTime`, `solve_light_time`, `differential_path`, `coherent_gain`, `focused_strain`, `wave_flux`, `mean_flux_at_focus`, `transverse_axis`, `tt_fraction` | `core`, `propagate`, `source` |
+| `solarsystem/background.py` | The solar system's own GW luminosity | **live** — `instantaneous_luminosity`, `kepler_luminosity`, `newtonian_jerks` | `bodies`, `core`, `source`, `ephemeris`, `forces` |
 
 ✅ **Resolved 2026-07-31.** The note that previously stood here flagged `superpose_tt` (T-6.5)
 as a forward reference to unbuilt code. **T-6.5 and T-6.6 have since landed** — `superpose_tt`
@@ -454,6 +482,20 @@ near those edges.
 | **Thrust duration equals the full lead time** — the deflecting force is applied continuously from detection to the original close approach, `duration = t` | `target/tradespace.py:_build_cell` (D-14.4) | Idealised best case for the coupling channel | Any real engagement (spin-up, pointing, duty cycle) shortens the effective duration and *raises* the required force/luminosity proportionally; this assumption therefore makes R8's already-~30-decade gap optimistic, not conservative |
 | **Secular-regime geometry factor γ = 1** — ref. 24's eq. (3) γ ∈ [0.65, 1] for real encounters is fixed to its most favourable value | `target/deflection.py:required_delta_v` (`regime="secular"`, D-14.3) | Whenever the secular Δv regime is used | Makes the secular Δv estimate optimistic by at most `log10(1/0.65) ≈ 0.19` decades — negligible against R8's ~29–34-decade gaps, but a real, directional bias, not a symmetric error, and never to be silently tightened away |
 | **Geometric absorption cross-section** — `σ = π(D/2)²`, the object's projected disk area, not a measured or wavelength-dependent absorption cross-section | `target/tradespace.py:_build_cell` (D-14.5) | The absorption channel (R6) applied to a threat object rather than to R6's own reference target | Consistent with `target/coupling.py:channel_absorption`'s own "naive best case: perfect absorption, no re-radiation" framing — this ledger row exists so the cross-section choice specifically, as distinct from the absorption-fraction choice, is visible on its own |
+| **Omitted masses**: 327 of DE440's 343 asteroids, 30 Kuiper-belt objects and its 36-point ring | `solarsystem/forces.py` module docstring | Inner/middle solar system to ~1 km over 20 yr | Residual solar acceleration **measured** at ~4e-15 m/s² (2030–2040). Heliocentric-relative integration removes the common part; objects inside the belt or near 40 AU keep a few 1e-15 m/s² |
+| **Earth pole frozen at ICRF z; zonals only to J4; no tides, no lunar figure** | `solarsystem/forces.py` module docstring | Beyond ~10 Earth radii | Close Earth passages. The synthetic threat is scored 3 days out for this reason |
+| **Non-gravitational forces absent** (radiation pressure, Yarkovsky, outgassing) | `solarsystem/forces.py:ForceModel` | Large, inert bodies | 1566 Icarus, which JPL fits with A2, drifts 226 km in 20 yr here. **A real comet-like impactor would be worse**; the synthetic threat is declared inert |
+| **Null rays are straight; no Shapiro delay** | `solarsystem/engagement.py:solve_light_time` | Rays not grazing the Sun | Bounded by Will, Living Rev. Relativ. 17:4, eq. 63 (a round-trip delay of order 1e-4 s at grazing). Common to all elements to ~1e-5 of itself, so irrelevant to phasing. Not coded: the one-way equation number could not be verified (OQ-9) |
+| **Geometric optics for the wave past the Sun** | `solarsystem/engagement.py:solve_light_time` | λ ≪ solar Schwarzschild radius (2.95 km), per Takahashi & Nakamura, astro-ph/0305055, eq. 1 and text | **Fails at 1 kHz (λ = 300 km) and is marginal at 100 kHz (λ = 3 km)** for paths near the Sun. Irrelevant to the two baseline geometries, whose lines of sight stay far from it; not checked by code |
+| **Geometric absorption cross-section** — every wave hitting the target's disc is absorbed | `tools/run_solarsystem_model.py` | Upper bound only | Overstates the true push by an enormous, uncomputed factor. Every "decades short" in §11.6 is therefore optimistic |
+| **Earth's response to the array is computed for the Earth-Moon barycentre, and the other planets' responses are neglected** | `tools/run_solarsystem_model.py` | Static-gravity row, to a few percent | Planet responses feed back on the target only at the planet/Sun mass ratio, ≤ 1e-3 |
+| **Aperture = circumscribed diameter** (12.4 km for an 8.75 km square); grating lobes reported, not modelled in the flux at the focus | `tools/run_solarsystem_model.py` | Project convention (`array/focus.py:spot_size`) | Spot sizes up to √2 optimistic; at 1 MHz energy also goes into grating lobes |
+| **Elements retune and re-point perfectly, all the time; 100% duty cycle; frozen orientation between elements** | `solarsystem/engagement.py:mean_flux_at_focus` | Best case | Real pointing, phasing and alignment only reduce the result (ADR-0003 gives the alignment law) |
+| **Formation tide frozen at the start epoch; elements are points until contact** | `solarsystem/sites.py:formation_free_drift` | Hours to days | Longer than a few percent of the orbital period |
+| **Element validity thresholds**: `v/c ≤ 0.1`, extent ≤ 0.1 λ(2f) | `solarsystem/emitter.py:CounterOscillator` | Quadrupole formula errors ≲ 1% (v²/c²) and ~ (kr)² | Project-chosen thresholds, not a theorem. The campaign sits *at* both at 100 kHz and 1 MHz |
+| **Solar spin constants** (pole, rate, polar moment) from Park et al. (2021) | `solarsystem/ephemeris.py` module constants | Frame dragging and J2 orientation | Rigid rotation assumed; frame dragging moves Mercury 0.1 km in 20 yr, everything here far less |
+| **FP64 TDB seconds quantise at 1.2e-7 s** | `solarsystem/ephemeris.py` module docstring | Orbits | 0.12 cycle at 1 MHz: absolute epochs must never form a phase |
+| **Horizons is not independent data** | `tests/benchmarks/test_solarsystem.py` | Validating equations and integrator | It shares JPL's masses and ephemeris; it cannot reveal an error in DE440 itself |
 
 ---
 
@@ -596,6 +638,41 @@ rtol 1e-12, and is mutation-checked against the STF coefficient. The citation sw
 preceded it also found **[B] eq. 302a is the 2.5PN circular-orbit octupole**, not a Newtonian
 expression — only its leading term is what we reproduce, and EQ-044 now says so.
 
+### Sprint 15 — solar-system environment
+
+Last run: 2026-11-23 to 2026-11-24, uncommitted working tree on branch `solar-system-model`.
+
+| What | Oracle | Result |
+|---|---|---|
+| Ephemeris reader | NAIF CSPICE N0067, same kernel, 27 bodies × 400 epochs | ≤ 2.0 mm (FP64 rounding at Pluto); GMs to 8e-16 |
+| Newtonian N-body | REBOUND 5.2.3 IAS15, 27 bodies, 10 yr | 0.12 m (worst non-lunar), 1.8 m (Moon) |
+| Particle, Horizons' own simplifications | JPL Horizons, 7 objects | ≤ 10 mm / 0.19 m / 4.6 m / 29 m / 40 m at 10 d / 1 / 5 / 10 / 20 yr |
+| Particle, full model | JPL Horizons, 7 objects | ≤ 10 mm / 5.7 m / 94 m / 228 m / 987 m — the difference is Horizons' omissions |
+| Solar J2, frame dragging, 1PN | DE440 Mercury, 20 yr | 330 m; without LT 425 m; without J2 4.16 km; without 1PN 11 460 km |
+| 1PN two-body | `6πGM/c²a(1−e²)` | 2e-3 |
+| GW luminosity from DE440 states | Kepler closed form | Sun–Jupiter 6e-4 (osculating elements), Sun–Earth 5e-6 |
+| Strongest speed-limited element (T-15.9, 2026-11-28) | 2001-point mass grid; dimensional scaling | Brent optimum ≥ grid maximum, agrees to 1e-5; `P(100 kHz)/P(1 MHz) = 10⁴` to 1e-6 (`P ∝ ρ²/f⁴`) |
+| No superluminal campaign source (T-15.9) | Committed R5, R6, R8 and solar-system outputs (not the code; R5 raises at `v/c ≥ 1`) | every source in those outputs `v/c ≤ 0.1`; R5 range +5.23 to +29.25 decades, no vanished wall |
+| Test suite | Mutation testing, 47 mutants | 38 killed at first; 7 survivors exposed real test holes, all closed; 2 equivalent mutants; **45/45 non-equivalent killed** |
+| Flux law | sphere integral = quadrupole luminosity | 9e-15 |
+| Linear response | brute-force differencing at 3.7e-7 m/s² | 1.2e-9 |
+
+**How the Horizons residual was explained, because the first explanation was wrong.** Initial
+residuals were 0.4–1.9 km at 20 yr. *Hypothesis 1*, DE440 vs DE441 barycentre drift: **refuted**
+(Horizons' Sun agrees with our kernel to < 1 mm). *Hypothesis 2*, Horizons integrates
+heliocentrically: **confirmed** (Sedna 766 → 65 m). *Hypothesis 3*, Horizons' 1PN is Sun-only, as
+Holman et al. state, and its Sun is Newtonian: **confirmed** (worst object 987 → 99 m).
+*Hypothesis 4*, Horizons applies no solar J2 to these objects: **confirmed** (Eros 99 → 7 m).
+Hypotheses 2 and 4 are inferred from residuals, not documented by JPL. Remaining ≤ 40 m: **unexplained.**
+
+**Independent review** (`code-reviewer`, 2026-11-24): 0 Critical, 5 Major, ~20 Minor. All five Majors
+fixed: static gravity omitted Earth and Sun (13× at L4); ERR-004 false about Blanchet v4; two of five
+"falsifiers" could not fire (now labelled invariants); formation figures were 100 kHz-only; "easy"
+station-keeping replaced by its Δv and impulse.
+
+**Not validated:** 1566 Icarus (excluded: JPL's solution has a non-gravitational term). Basilisk
+(blocked on this host). Earth flyby accuracy. Anything outside 2029–2060.
+
 ---
 
 ## 5. Open Questions
@@ -607,6 +684,8 @@ expression — only its leading term is what we reproduce, and EQ-044 now says s
 | OQ-2 | How is polarization-mismatch loss correctly formulated for spin-2 array elements of differing orientation? | No external reference implementation exists. `SPIKE-4.4` (Sprint 2) attacks this early because it sits on the critical path. **Still open** — `array/beamform.py` this batch is explicitly the spin-1 scalar baseline that this spike's answer must reduce to, not an answer itself |
 | OQ-3 | At what R/λ does the long-wavelength quadrupole approximation fail badly enough to matter? | Determines whether `bodies/` finite-size corrections are a refinement or a requirement. **Partially answered 2026-08-02** by EQ-034 / [ADR-0007](adr/0007-uniform-sphere-quadrupole-form-factor.md): the quadrupole form factor departs from unity by 1% at `R/λ = 0.0705` and 2.0142% at `R/λ = 0.1`, and the leading-order series is meaningless past `R/λ ≈ 0.7`. What that *costs* in deflection terms is still open — T-4.8's sensitivity study is the remaining half |
 | ~~OQ-7~~ | **RESOLVED 2026-08-02 — as a negative answer.** SPIKE-4.5 → [ADR-0007](adr/0007-uniform-sphere-quadrupole-form-factor.md). **No citable numbered equation exists in any accessible source**, so the question as posed has no answer; it is closed by *deciding to proceed without one*. `F₂(kR) = 1 − 5(kR)²/98` is adopted as **Category B** (our derivation, EQ-034), verified by three independent numerical routes rather than by citation — the strongest agreeing to `1.7e-12`. Both originally-proposed form factors were confirmed wrong (`1/6` is spin-1 `l=0`; `1/10` is the total-mass monopole). Thorne 1980 remains paywalled and its equation number is **still unconfirmed and deliberately not cited**. Promotion to Category A requires a numbered equation *that states the volume-filling radial profile explicitly* — see the ADR's reversal condition. Unblocked T-4.5, T-4.7, T-4.8, T-4.9 |
+| OQ-8 | Is there an open-access, numbered statement of the L4 solution in the *elliptic* restricted problem? | `researcher` found none 2026-11-23; B-10 carries its own derivation instead |
+| OQ-9 | Verified equation numbers for the one-way Shapiro delay (Moyer / IERS 2010 ch. 11) and the full Doppler formula (Ashby 2003 eq. 46) | Both PDFs undecodable by the tools available. Neither formula is in code |
 | OQ-4 | Is a sparse (non-filled) array viable given the 6×10⁹-wavelength aperture requirement? | Sparse arrays relax element count but raise sidelobes — directly opposed to requirement 6's single-point focus. `array/geometry.py:sparse_array` (this batch) supplies a reproducible layout to test against, but does not itself resolve the question — no sidelobe/viability analysis has been run on it yet |
 | OQ-5 | Does the near-zone gradient channel (Lu & Love) scale to anything useful at 40 AU? | If not, conjecture C-4 has no candidate mechanism. `target/coupling.py:channel_gravity_tractor` (this batch) implements the comparison channel itself but does not resolve OQ-5's point-mass-approximation caveat — see Assumption Ledger |
 | ~~OQ-6~~ | **RESOLVED 2026-08-02** — see BACKLOG.md T-12.2. Kowalska et al., A&A 527:A70 (2011), arXiv:1010.0511, eq. (1)/(3) supplies a checkable, open-access equation for the eccentric-orbit decay coefficients; the original Peters (1964) equation numbers remain unverified and are not cited directly. | |

@@ -57,6 +57,7 @@ from gwtb.ledger.gap_report import (  # noqa: E402
     impulse_gap,
     run_manifest,
 )
+from gwtb.solarsystem.emitter import strongest_physical_element  # noqa: E402
 from gwtb.target.coupling import (  # noqa: E402
     channel_absorption,
     channel_gravity_tractor_result,
@@ -495,24 +496,37 @@ def campaign_r5(outdir: Path) -> dict[str, Any]:
     # favourable one. The pre-registration says "across the scoping
     # configuration set", and reporting only the 1e9 kg / 1 km / 1 kHz rod
     # would quote the best case as if it were the case.
+    #
+    # T-15.9 (2026-11-28): the third row used to be a "1e9 kg, 1 km, 1 MHz" rod
+    # at 7.5e16 W. Its tips move at omega L / 2 = 10.5 c, so it was no object at
+    # all, and it alone supplied the old -6.75-decade end of the range. It is
+    # replaced by the strongest element that obeys v/c <= 0.1 and the long-wave
+    # limit at 1 MHz (osmium counter-oscillator, mass chosen to maximise power).
     duration = 10 * 365.25 * 86400.0
+    mhz = strongest_physical_element(MATERIALS["osmium"].density, FREQ, [0.0, 0.0, 1.0])
+    mhz_label = f"strongest speed-limited element at 1 MHz ({mhz.total_mass:.2g} kg osmium pair)"
+    # (luminosity W, peak v/c). Rod tips move at pi f L; luminosities are PHYSICS.md section 8's.
     scoping = {
-        "10 t rod, 10 m, 1 kHz": 7.5e-20,
-        "1e9 kg, 1 km, 1 kHz": 7.5e-2,
-        "1e9 kg, 1 km, 1 MHz": 7.5e16,
+        "10 t rod, 10 m, 1 kHz": (7.5e-20, math.pi * 1.0e3 * 10.0 / c),
+        "1e9 kg, 1 km, 1 kHz": (7.5e-2, math.pi * 1.0e3 * 1.0e3 / c),
+        mhz_label: (mhz.mean_luminosity(), mhz.peak_beta),
     }
+    superluminal = [k for k, (_p, beta) in scoping.items() if beta >= 1.0]
+    if superluminal:
+        raise ValueError(f"superluminal scoping configuration(s): {superluminal}")
     emission_by_config = {}
-    for label, lum_i in scoping.items():
+    for label, (lum_i, beta_i) in scoping.items():
         m = emission_gap(lum_i, target_impulse=1.4e10, duration=duration)
         emission_by_config[label] = {
             "luminosity_W": lum_i,
+            "peak_v_over_c": beta_i,
             "gap_decades": m.gap_decades,
             "impulse_gap_decades": impulse_gap(achieved_impulse=lum_i / c * duration).gap_decades,
         }
     # The ledger carries the WORST (smallest source) case, so the headline row
     # is not the best case dressed as the answer.
-    worst_label = min(scoping, key=lambda k: scoping[k])
-    lum = scoping[worst_label]
+    worst_label = min(scoping, key=lambda k: scoping[k][0])
+    lum = scoping[worst_label][0]
     em = emission_gap(lum, target_impulse=1.4e10, duration=duration)
     report.add(em)
     imp = impulse_gap(achieved_impulse=lum / c * duration)
@@ -548,7 +562,7 @@ def campaign_r5(outdir: Path) -> dict[str, Any]:
     # The coupling wall lives in R6 but belongs on this chart -- it is the one
     # that actually binds, and a "walls" figure that omits it would flatter the
     # concept. Recomputed here so the figure is self-contained.
-    coupling = channel_absorption(7.5e16, math.pi * 500.0**2, RANGE_M)
+    coupling = channel_absorption(mhz.mean_luminosity(), math.pi * 500.0**2, RANGE_M)
     coupling_gap = math.log10(43.0 / abs(coupling.force))
 
     lo_em = min(v["gap_decades"] for v in emission_by_config.values())
@@ -556,7 +570,7 @@ def campaign_r5(outdir: Path) -> dict[str, Any]:
 
     nl = "\n"
     em_label = "emission magnitude" + nl + "(range over scoping set)"
-    coupling_label = "coupling / absorption" + nl + "(at the best-case 1 MHz source)"
+    coupling_label = "coupling / absorption" + nl + "(at the strongest speed-limited 1 MHz source)"
     aperture_label = "aperture" + nl + "(diffraction)"
     bars = [
         (coupling_label, coupling_gap, coupling_gap, C_WRONG),
@@ -590,9 +604,8 @@ def campaign_r5(outdir: Path) -> dict[str, Any]:
 
     # The falsifier must range over the WHOLE scoping set, not just the headline
     # rows. Checking only the rows would have made it vacuous precisely where it
-    # matters: the 1 MHz configuration drives the emission gap negative, and a
-    # check that never looked there would have reported "no wall vanished" while
-    # one had.
+    # matters: before T-15.9 the (superluminal) 1 MHz rod drove the emission gap
+    # negative, and a check that never looked there would have missed it.
     vanished = [r["name"] for r in rows if r["gap_decades"] <= 0.0]
     vanished += [
         f"emission ({label})" for label, v in emission_by_config.items() if v["gap_decades"] <= 0.0
@@ -625,31 +638,58 @@ def campaign_r5(outdir: Path) -> dict[str, Any]:
         },
         "walls_that_vanished": vanished,
         "investigation": {
-            "finding": "The emission gap goes NEGATIVE (-6.75 decades) for the "
-            "1e9 kg / 1 km / 1 MHz configuration: radiated momentum flux "
-            "P/c ~ 2.5e8 N against a ~43 N requirement.",
-            "is_this_a_defect": "No -- it is PHYSICS.md section 8's own tabulated value, "
-            "and it is what the omega^6 scaling means: ~36 decades "
-            "between 1 Hz and 1 MHz operation. The emission row is "
-            "simply not the binding constraint at high frequency.",
+            "finding": "No wall vanishes across the scoping set. Until 2026-11-28 (T-15.9) "
+            "this campaign reported "
+            "the emission gap going NEGATIVE (-6.75 decades) for a '1e9 kg / 1 km / "
+            "1 MHz' rod. That rod's tips move at omega L / 2 = 10.5 c: it was not a "
+            "hard-to-build source but an impossible one, and the vanished wall was an "
+            "artifact of evaluating the quadrupole formula outside its domain.",
+            "replacement": {
+                "configuration": mhz_label,
+                "total_mass_kg": mhz.total_mass,
+                "sphere_radius_m": mhz.sphere.radius,
+                "half_separation_m": mhz.half_separation,
+                "amplitude_m": mhz.amplitude,
+                "peak_v_over_c": mhz.peak_beta,
+                "luminosity_W": mhz.mean_luminosity(),
+                "peak_inertial_stress_Pa": mhz.peak_inertial_stress,
+                "limits_not_enforced": "material strength, self-gravity. Peak inertial stress "
+                f"rho R a is {mhz.peak_inertial_stress:.2g} Pa, about nine decades above any "
+                "known material, so the +5.23-decade row is a floor under idealised matter.",
+                "rule": "largest_physical_element at 1 MHz, osmium density, v/c <= 0.1, "
+                "outermost matter within 0.095 of the 2f wavelength, mass chosen to "
+                "maximise luminosity (strongest_physical_element)",
+            },
+            "superseded_value": {
+                "configuration": "1e9 kg, 1 km, 1 MHz rod",
+                "luminosity_W": 7.5e16,
+                "tip_v_over_c": math.pi * 1.0e6 * 1.0e3 / c,
+                "gap_decades": -6.751216491870762,
+            },
+            "scope_of_the_range": "A range over THIS scoping set, not a bound over all "
+            "sources. At fixed validity limits the strongest element's power scales "
+            "as density^2 / frequency^4, so an unconstrained-mass element at 1 kHz "
+            "(2.4e16 kg of osmium, 1e4 times the target's mass) would reach 7.8e16 W "
+            "inside v/c <= 0.1: an emission gap of -6.77 decades, essentially the "
+            "withdrawn -6.75. So the emission wall does not bind against every source "
+            "that obeys the speed limit. It binds against every source in this set; "
+            "the cases that escape it hit the transducer wall (C-1) and material "
+            "strength (same 9.4e18 Pa stress) instead.",
             "why_it_does_not_imply_feasibility": [
-                "COUPLING still binds, and it is the wall that kills this: radiated "
-                "momentum flux is not delivered force. The asteroid must ABSORB the "
-                "wave, and R6 measures that channel 32 decades short.",
+                "COUPLING binds hardest: radiated momentum flux is not delivered force, "
+                "and the asteroid must ABSORB the wave.",
                 "DIFFRACTION still binds at 8.16 decades -- the flux cannot be put on "
                 "a 1 km target at 40 AU.",
-                "The TRANSDUCER problem is out of scope by charter (conjecture C-1): "
-                "nothing can make a 1e9 kg, 1 km body oscillate at 1 MHz.",
+                "The TRANSDUCER problem is out of scope by charter (conjecture C-1).",
             ],
             "consequence_for_the_manuscript": "Report the emission gap as a RANGE over "
-            "the scoping set, never as a single "
-            "number, and never quote the 1 MHz row "
-            "without the three caveats above.",
+            "the scoping set, never as a single number, and say it is a range over "
+            "that set, not over all physical sources.",
         },
         "figures": ["fig7_walls.png"],
-        # The falsifier fired and was investigated; the conclusion is that the
-        # emission row is not binding at 1 MHz while coupling and diffraction are.
-        # Recorded as a flagged finding rather than silently downgraded.
+        # Before T-15.9 the falsifier fired on a superluminal source and the run
+        # was reported "CONFIRMED WITH FLAGGED FINDING"; the record of that is the
+        # investigation block above.
         "verdict": "CONFIRMED WITH FLAGGED FINDING" if vanished else "CONFIRMED",
     }
 

@@ -32,6 +32,9 @@ LICENSE         text eol=lf
 # .npy/.npz matter here: T-1.0 established a shared binary fixture, and a
 # newline "fix" applied to a numpy array is silent, total corruption.
 *.docx          binary
+*.bsp           binary
+# NAIF text kernels are checksummed (data/README.md): no newline conversion either.
+*.tpc           -text
 *.npy           binary
 *.npz           binary
 *.png           binary

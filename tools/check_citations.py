@@ -27,7 +27,7 @@ from pathlib import Path
 # Packages whose public API implements physics and therefore requires citations.
 # Modules outside these are exempt: core/ is infrastructure, viz/ is rendering,
 # ledger/ and target/ consume cited results rather than introducing equations.
-PHYSICS_PACKAGES = ("source", "propagate", "bodies", "array")
+PHYSICS_PACKAGES = ("source", "propagate", "bodies", "array", "solarsystem")
 
 # Requires a source AND a specific equation reference. The `eq.` token is what
 # distinguishes a real citation from a hand-wave at a chapter.

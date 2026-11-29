@@ -1475,6 +1475,60 @@ Drop candidate if needed: T-14.7's panel b (the heatmap alone carries the sectio
 
 ---
 
+## Sprint 15 — Solar-system environment (28 pts)
+
+Owner request 2026-11-23; engine decision in [ADR-0009](adr/0009-solar-system-engine.md), physics in
+[`PHYSICS.md`](PHYSICS.md) §11, run by `tools/run_solarsystem_model.py`.
+
+**T-15.1 · DE440 ephemeris reader · 3 pts · `opus` · deps none** ✅
+`src/gwtb/solarsystem/ephemeris.py`. *AC:* CSPICE agreement < 5 mm on 27 bodies × 400 epochs.
+
+**T-15.2 · EIH force model and propagation · 3 pts · `opus` · deps T-15.1** ✅
+`src/gwtb/solarsystem/forces.py`, `propagation.py`. *AC:* Horizons and DE440-Mercury benchmarks.
+
+**T-15.3 · Element with enforced physical limits · 3 pts · `opus` · deps none** ✅
+`src/gwtb/solarsystem/emitter.py`. *AC:* superluminal raises; momentum residual exactly zero.
+
+**T-15.4 · Sites, formation and synthetic threat · 3 pts · `opus` · deps T-15.2** ✅
+`src/gwtb/solarsystem/sites.py`. *AC:* L4 equilateral to 1e-9; free fall to 1e-3.
+
+**T-15.5 · Engagement: light time, flux, push · 3 pts · `opus` · deps T-15.3, T-15.4** ✅
+`src/gwtb/solarsystem/engagement.py`, `background.py`. *AC:* sphere-integrated flux = luminosity.
+
+**T-15.6 · Two-model campaign and viewer · 3 pts · `opus` · deps T-15.5** ✅
+`tools/run_solarsystem_model.py`, `tools/build_solarsystem_viewer.py`. *AC:* three live
+pre-written falsifiers and two invariants, none fired.
+
+**T-15.7 · Manuscript Methods row for `solarsystem` · 1 pts · `sonnet` · deps T-15.6**
+`docs/paper/nature-draft.md` — the package table and Fig. 1 describe nine packages; there are ten.
+`tests/unit/test_architecture.py` already pins the tenth. Also the layout tree and rule-1 package list in
+`CLAUDE.md` (owner's file, left alone). *AC:* table, figure and test agree; docx rebuilt.
+
+**T-15.8 · Pin Blanchet citations to arXiv:1310.1528v4 · 2 pts · `sonnet-low` · deps none**
+ERR-004. Replace `arXiv:1310.1528` with `arXiv:1310.1528v4` wherever eqs. 1–4, 69a–b, 123a or 302a
+are cited, in `src/`, `tests/`, `docs/`. *AC:* `grep -rn "1310.1528" --include=*.py --include=*.md`
+shows no unversioned use outside ERR-004; equation numbers 69a/69b/123a/302a re-read in v4.
+
+**T-15.9 · Correct the superluminal 1 MHz scoping row · 3 pts · `opus` · deps none** ✅
+`PHYSICS.md` §8/§11.7, `tools/run_campaign.py` lines 499–551, R5/R6 results, Fig. 7, README, CHANGELOG,
+CLAIMS C-2, the paper. Owner approved 2026-11-28. The row is replaced by the strongest element that
+satisfies `v/c ≤ 0.1` and the long-wave limit at 1 MHz (`strongest_physical_element`, new); the
+range is **+5.23 to +29.25**, not the +11.25 first proposed (that assumed deleting the row). R6 and
+R8 were checked and unchanged: they use the subluminal 1 kHz rod. *AC:* no configuration in any
+campaign exceeds `c`; `test_no_campaign_configuration_is_superluminal` asserts it, and R5 raises.
+*Not done:* Zenodo still archives v0.1.1 with −6.75; a new release is the owner's call.
+
+**T-15.10 · Reconcile `M_SUN` with its stated derivation · 1 pts · `sonnet` · deps none**
+`src/gwtb/core/constants.py`: the docstring says GM☉(IAU B3)/G = 1.98841e30 kg; the value is
+1.98892e30 (+2.6e-4). `tests/benchmarks/helpers.py` repeats it. `gwtb.solarsystem` does not use it
+(it uses GM). *AC:* value and docstring agree; every affected published number re-run and listed.
+
+**T-15.11 · Basilisk cross-check on the Linux CI runner · 3 pts · `sonnet` · deps T-15.2**
+Basilisk is blocked on this host (ADR-0009). *AC:* its point-mass propagation agrees with
+`propagate_particle(..., NEWTONIAN)` to the integrators' tolerance for 3 objects, 1 yr.
+
+---
+
 ### Critical path
 
 `T-1.1 → T-1.3 → T-1.4 → T-1.7 → T-2.1 → T-5.1 → T-6.1 → T-6.5 → T-6.8 → T-9.6 → T-10.1 →

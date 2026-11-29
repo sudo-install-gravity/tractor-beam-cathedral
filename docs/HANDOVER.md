@@ -1,5 +1,25 @@
 # Handover — start here
 
+> **2026-11-23, Sprint 15: the solar-system model.** New package `gwtb.solarsystem` (tenth package),
+> two runnable models (Sun-Earth L4 and outer 40 AU), viewer at `docs/solarsystem/viewer.html`.
+> Run: `.venv\Scripts\python.exe tools\run_solarsystem_model.py`. Read ADR-0009, then PHYSICS §11,
+> then INDEX §4 "Sprint 15".
+>
+> **Traps.** (1) Basilisk cannot load on this host — Smart App Control; do not disable it. (2) Oracles
+> (REBOUND, SpiceyPy) live in `.venv_oracles`, because `bsk` downgrades matplotlib and pillow in
+> `.venv`. (3) `jplephem excerpt` writes SPK files CSPICE cannot read until padded to 1024 bytes
+> (`data/README.md`). (4) Kernels cover 2029–2060 only; outside raises. (5) Blanchet's arXiv v6
+> renumbered and re-signed the equations we cite (ERR-004).
+>
+> **Correction:** the 2026-08-02 note below saying Blanchet "does not contain the eccentric-orbit decay
+> formula" is wrong; see ERR-004.
+>
+> **2026-11-28, T-15.9 done (owner approved):** the superluminal 1 MHz scoping row is replaced; the
+> emission range is now +5.23 to +29.25 decades. Uncommitted. The archived Zenodo v0.1.1 still carries
+> −6.75 until a new release is cut, which is the owner's call.
+>
+> **Owner decision pending:** T-15.10 (`M_SUN` disagrees with its own docstring by 2.6e-4). Open tasks: T-15.7 to T-15.11.
+
 > **2026-08-10, workflow change: `main` is protected — direct pushes no longer work.**
 > T-2.9 landed branch protection (`required_status_checks` naming all three matrix jobs,
 > `strict: true`, `enforce_admins: true`, force-push and deletion blocked). A direct

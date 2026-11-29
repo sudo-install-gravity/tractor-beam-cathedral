@@ -415,7 +415,8 @@ we chose to write up the near-miss rather than quietly patch it and look compete
 > exactly as they stood beforehand** — only the `Status` paragraphs were added.
 >
 > Verdicts: **R1 partially available · R2 CONFIRMED · R3 CONFIRMED · R4 CONFIRMED ·
-> R5 CONFIRMED WITH A FLAGGED FINDING · R6 CONFIRMED · R7 available.**
+> R5 CONFIRMED (corrected 2026-11-28; first reported with a flagged finding) · R6 CONFIRMED ·
+> R7 available.**
 >
 > Reproduce with `python tools/run_campaign.py`; outputs, figures and the run manifest
 > are in `docs/paper/campaign/`. The runner evaluates each falsifier itself and returns a
@@ -624,7 +625,9 @@ gap in decades, source module, provenance. Fig. 7: gap in decades per wall, sort
 finding, not a bug; if a code change makes one vanish, the change is presumed defective
 until proven otherwise, and the burden of proof is on the change.
 
-**Status.** ⚠️ **CONFIRMED, WITH A FLAGGED FINDING** (`campaign/R5.json`; Table 2, Fig. 7).
+**Status.** **CONFIRMED** (`campaign/R5.json`; Table 2, Fig. 7). ⚠️ First reported as "confirmed
+with a flagged finding": the falsifier fired, and we judged the vanished wall genuine. The
+falsifier was right and our judgement was wrong (see the correction below).
 
 **No wall vanished at the reported configuration**, and the diffraction requirement
 reproduces the framework's independent scoping figures exactly: an aperture of
@@ -634,34 +637,47 @@ aperture achieves D/λ = 41.3, a shortfall of **8.16 decades**, and the smallest
 can place at 40 AU is 1.5 × 10¹¹ m against a 1 km target — the −3 dB extent of a
 uniformly illuminated circular aperture<sup>17</sup>.
 
-**The finding, which the pre-registered falsifier caught and which we report rather than
-suppress: the emission wall does not bind everywhere.** Reporting the gap *across the
-scoping configuration set*, as pre-registered, rather than for a single configuration:
+**The finding (since withdrawn), which the pre-registered falsifier caught — and which
+turned out to be our own error.** Reporting the gap *across the scoping configuration set*, as pre-registered,
+rather than for a single configuration:
 
-| Source configuration | Radiated power | Emission gap |
-|---|---|---|
-| 10 t rod, 10 m, 1 kHz | 7.5 × 10⁻²⁰ W | **+29.25 decades** |
-| 10⁹ kg, 1 km, 1 kHz | 7.5 × 10⁻² W | +11.25 decades |
-| 10⁹ kg, 1 km, 1 MHz | 7.5 × 10¹⁶ W | **−6.75 decades** |
+| Source configuration | Radiated power | Peak v/c | Emission gap |
+|---|---|---|---|
+| 10 t rod, 10 m, 1 kHz | 7.5 × 10⁻²⁰ W | 1.0 × 10⁻⁴ | **+29.25 decades** |
+| 10⁹ kg, 1 km, 1 kHz | 7.5 × 10⁻² W | 0.010 | +11.25 decades |
+| Strongest speed-limited element at 1 MHz (2.4 × 10⁷ kg osmium pair) | 7.8 × 10⁴ W | 0.044 | **+5.23 decades** |
 
-At 1 MHz the radiated momentum flux (~2.5 × 10⁸ N) **exceeds** the ~43 N requirement — the sustained force needed to impart 0.01 m s⁻¹ to a 1 km asteroid over a decade, against which the DART impactor's demonstrated ~1.2 × 10⁷ N·s is the only flown calibration<sup>8</sup> — by
-nearly seven orders of magnitude. That is not a defect: it is what the ω⁶ scaling means,
-and it is PHYSICS.md's own tabulated value. **It does not imply feasibility, for three
-reasons that Fig. 7 states on its face.** (i) Coupling still binds — and binds hardest:
-evaluated *at that same best-case source*, the absorption channel is short by **14.0
-decades**, because radiated momentum flux is not delivered force (R6). (ii) Diffraction
-still binds at 8.16 decades; the flux cannot be put on the target. (iii) The transducer
-problem is out of scope by charter (conjecture C-1) — nothing can make a 10⁹ kg, 1 km body
-oscillate at 1 MHz, and its absence from Fig. 7 is a scope statement, not a zero.
+**Correction (2026-11-28).** Earlier versions of this table, including the release archived
+as v0.1.1, carried a third row of "10⁹ kg, 1 km, 1 MHz" at 7.5 × 10¹⁶ W with an emission
+gap of **−6.75 decades**: the wall appeared to vanish. That rod's tips move at
+ωL/2 = 10.5 c. The quadrupole formula evaluated it without complaint, because nothing in the
+formula knows about the speed limit; it was never a hard-to-build source, only an impossible
+one. It is replaced by the strongest element that keeps v/c ≤ 0.1 and all of its matter
+within a tenth of the radiated wavelength: two osmium spheres driven in antiphase, with the
+mass chosen to maximise radiated power. The campaign now refuses any configuration at or
+above c, and a test checks every published campaign output for one.
+
+**Two qualifications, both stated in `campaign/R5.json`.** First, this is a range over the
+scoping set, not a bound over all sources. At fixed validity limits the strongest element's
+power scales as ρ²/f⁴, so a 2.4 × 10¹⁶ kg osmium element at 1 kHz would radiate 7.8 × 10¹⁶ W
+inside v/c ≤ 0.1, an emission gap of −6.77 decades, essentially the withdrawn figure. So the
+emission wall binds against every source in the scoping set, not against every source the
+speed limit allows. Nothing could drive such a body (conjecture C-1), and no material could:
+both elements carry a peak inertial stress of ~9.4 × 10¹⁸ Pa, nine decades beyond any known
+material, so +5.23 is a floor under idealised matter. Second, where emission comes closest, the other walls
+still bind. At the strongest speed-limited 1 MHz source the absorption channel is short by
+**26.0 decades** (R6's mechanism), diffraction by 8.16, and the transducer problem is out of
+scope by charter.
 
 **A documentation correction follows from this.** README.md and Methods both state that
 "roughly 40 orders of magnitude" separate plausible engineered sources from
 deflection-relevant power. The ledger does not reproduce that figure: the worst case over
-the scoping set is **29.25 decades**, and the range is −6.75 to +29.25. The qualitative
-claim — that the gap is enormous and that frequency is the dominant lever — is unaffected;
-the specific number was overstated by roughly eleven orders of magnitude and has been
-corrected. This is the fifth stated-precision defect this project has found in its own
-records, and the first found by the ledger rather than by reading a source.
+the scoping set is **29.25 decades**, and the range is +5.23 to +29.25. The qualitative
+claim — that the gap is enormous — is unaffected; the specific number was overstated by
+roughly eleven orders of magnitude and has been corrected. This is the fifth
+stated-precision defect this project has found in its own records, and the first found by
+the ledger rather than by reading a source. The superluminal row is a sixth, found when the
+solar-system model's emitter was made to enforce v < c.
 
 ***Non-expert summary:*** This is the section that says how badly the idea fails, in
 detail, on purpose — and it produced the campaign's one genuine surprise.
@@ -672,14 +688,13 @@ the most favourable frequency — roughly the orbit of Saturn. **Grip:** a gravi
 stretches and squeezes things rather than pushing them, so the asteroid would have to
 absorb the wave, and it barely absorbs any. **Strength:** raw radiated power.
 
-The surprise is that the third wall *can* be beaten. At high enough frequency the physics
-says you would radiate ten million times more oomph than the job needs. We had pre-committed
-to reporting any wall that disappeared, so we report it — and then say plainly why it
-changes nothing. Beating the power wall while still failing the grip wall by fourteen
-orders of magnitude and the focus wall by eight is like building a searchlight bright
-enough to be seen from another galaxy and then discovering it cannot be aimed and that
-nothing at the far end absorbs light. Also: nobody has any idea how to make a billion-kilo,
-kilometre-wide object vibrate a million times a second, and we explicitly do not claim to.
+We first reported a surprise here: at high enough frequency, the power wall seemed to
+disappear. It did not. The source behind that result would have needed its ends to move ten
+times faster than light. That is not an engineering challenge; it is not an object. The most
+powerful source that obeys the speed limit at that frequency still falls about five orders of
+magnitude short. Even if power were solved, the grip wall would still be twenty-six orders of
+magnitude short and the focus wall eight. Also: nobody has any idea how to make a massive
+object vibrate a million times a second, and we explicitly do not claim to.
 
 One honest correction fell out of this. Our own README said the shortfall was "roughly 40
 orders of magnitude." The actual measured worst case is about 29. Still absurd, but we had
@@ -1694,22 +1709,24 @@ scoping set, not the most favourable — see the range beneath.
 | Wall | Achieved | Required | Units | Gap (decades) | Source module |
 |---|---|---|---|---|---|
 | Aperture (diffraction) | 4.13 × 10¹ | 5.98 × 10⁹ | D/λ | **8.16** | `array.focus` |
-| Coupling (absorption, best-case source) | 4.37 × 10⁻³¹ | 4.30 × 10¹ | N | **14.0** | `target.coupling` |
+| Coupling (absorption, strongest speed-limited 1 MHz source) | 4.55 × 10⁻²⁵ | 4.30 × 10¹ | N | **25.98** | `target.coupling` |
 | Body quadrupole | 2.11 × 10⁵ | 1.00 × 10³⁰ | kg·m² | **24.68** | `bodies.multipole` |
 | Emission magnitude | 7.50 × 10⁻²⁰ | 1.33 × 10¹⁰ | W | **29.25** | `source.quadrupole` |
 | Impulse | 7.90 × 10⁻² | 1.40 × 10¹⁰ | N·s | **29.25** | `target.deflection` |
 
-*Emission gap across the scoping set: **−6.75 to +29.25 decades**. The negative value is
-the 10⁹ kg / 1 km / 1 MHz configuration, where this wall does not bind; see R5. Quoting a
-single emission number in either direction would misrepresent the result.*
+*Emission gap across the scoping set: **+5.23 to +29.25 decades**. The low end is the
+strongest element that stays below v/c = 0.1 at 1 MHz. An earlier −6.75 came from a
+superluminal source and is withdrawn (R5). Until 2026-11-28 the coupling row also paired R6's
+achieved force at 7.5 × 10⁻² W with R5's gap at the 1 MHz source; both columns now refer to the
+same source. Quoting a single emission number would misrepresent the result.*
 
 ***Non-expert summary:*** The scorecard. Each row reads: here is what we achieve, here is
 what is needed, and here is the shortfall in powers of ten. Two things to notice. The
 worst row is not the one about raw power — it is the body-quadrupole row, meaning the
 difficulty of making a lump of matter change shape hard enough. And the emission row is
-given as a *range*, because at one extreme configuration it is not a shortfall at all.
-Reporting only the flattering end, or only the damning end, would both have been
-dishonest.
+given as a *range*, because the shortfall depends strongly on the source. An earlier
+version claimed that at one extreme it was no shortfall at all; that source would have had to
+move faster than light, and the claim is withdrawn.
 
 ### Table 3 | Coupling channels compared
 
@@ -1908,10 +1925,10 @@ match to 3.1%. **The background mean is √(Nπ)/2, not √N** (trap 4); the 12.
 correction, not a defect. Source: `campaign/R4.json`.
 
 **Fig. 7 | The walls, in decades — and which one actually binds.** Gap between achieved and
-required per ledger row. Emission is drawn as a **range** (−6.75 to +29.25) over the scoping
-configuration set: at 10⁹ kg / 1 km / 1 MHz that wall does not bind. Coupling is evaluated at
-that same best-case source and still demands 14.0 decades, with diffraction demanding 8.16 —
-so beating the emission wall does not make the concept work. The transducer problem is out of
+required per ledger row. Emission is drawn as a **range** (+5.23 to +29.25) over the scoping
+configuration set; no wall reaches zero. (Before 2026-11-28 this range reached −6.75, from a
+source whose tips moved at 10.5 c.) Coupling is evaluated at the strongest speed-limited 1 MHz
+source and demands 26.0 decades, with diffraction demanding 8.16. The transducer problem is out of
 scope by charter (conjecture C-1); its absence is a scope statement, not a zero.
 Source: `campaign/R5.json`, `campaign/R6.json`.
 
@@ -2053,12 +2070,14 @@ mistakes* would actually read it.
    remains: an ORCID**, which is free to register and is the only durable identifier for a
    project meant to outlive its authors.
 3. ~~The Results campaign has not been run.~~ ✅ **Run 2026-08-03.** R2–R6 confirmed,
-   R5 with a flagged finding. Reproduce with `python tools/run_campaign.py`. Two items
+   R5 with a flagged finding (withdrawn 2026-11-28, T-15.9). Reproduce with `python tools/run_campaign.py`. Two items
    follow from it: **(a)** the figures are draft-quality — legible and correct, but the
    author intends to redraw them, and Figs. 1 and 2 (architecture, provenance apparatus)
    are diagrams no code produces and remain undrawn; **(b)** the campaign contradicted the
    project's own "roughly 40 orders of magnitude" figure, which is now corrected to a
-   −6.75 to +29.25 decade range in README.md, Methods and PHYSICS.md §8.
+   −6.75 to +29.25 decade range in README.md, Methods and PHYSICS.md §8. **Corrected again
+   2026-11-28 (T-15.9) to +5.23 to +29.25**: the −6.75 end came from a superluminal source.
+   The archived Zenodo v0.1.1 still carries the old figure until a new release is cut.
 4. ~~`docs/INDEX.md` §2 is stale.~~ ~~§4 Validation Status is absent.~~ **Both resolved
    2026-08-02.** §2 was rewritten against the code and §1 gained EQ-035–EQ-053; §4 then
    gained 18 rows covering the ~30 tasks it had never documented, including T-6.5/T-6.6.

@@ -43,3 +43,9 @@ output/
 *.npy
 *.npz
 *.h5
+
+# Cross-check tools (REBOUND, SpiceyPy), isolated from .venv
+.venv_oracles/
+
+# Full JPL kernels: re-downloadable, see data/README.md for URLs and SHA-256
+data/kernels_full/

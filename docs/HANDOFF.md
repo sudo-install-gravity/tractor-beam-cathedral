@@ -77,7 +77,8 @@ say so in the release notes, and note it in the backlog entry when you close the
 
 The four walls the ledger must publish quantitatively: **diffraction, coupling, magnitude,
 transducer** (`docs/PHYSICS.md` §8; `src/gwtb/ledger/`). Confirm the gap report actually prints
-all four before claiming the AC — C-2's headline figure is **−6.75 to +29.25 decades**, not the
+all four before claiming the AC — C-2's headline figure is **−6.75 to +29.25 decades** *(superseded 2026-11-28 by T-15.9:
++5.23 to +29.25; the −6.75 came from a superluminal source)*, not the
 "~40 orders of magnitude" that predated the R5 campaign and was corrected on 2026-08-03. Do not
 reintroduce the old number into release notes.
 

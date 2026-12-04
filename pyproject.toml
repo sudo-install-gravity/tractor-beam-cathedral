@@ -36,6 +36,7 @@ dependencies = [
     "numba>=0.58",
     "matplotlib>=3.7",
     "astropy>=5.3",
+    "jplephem>=2.21",
 ]
 
 [project.optional-dependencies]

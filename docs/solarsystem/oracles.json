@@ -1,0 +1,36 @@
+{
+ "spice": {
+  "toolkit": "CSPICE_N0067",
+  "epochs": 400,
+  "bodies": 27,
+  "max_position_difference_m": 0.0020132351687586233,
+  "max_velocity_difference_m_s": 2.9330322825621076e-11,
+  "worst_body": "pluto",
+  "max_gm_relative_difference": 7.771561172376096e-16
+ },
+ "rebound": {
+  "version": "5.2.3",
+  "integrator": "ias15",
+  "epochs": [
+   {
+    "days": 100.0,
+    "max_difference_m": 0.007542755286170868,
+    "worst_body": "moon",
+    "max_difference_excluding_moon_m": 0.0029625637449979484
+   },
+   {
+    "days": 1000.0,
+    "max_difference_m": 0.1966071421060681,
+    "worst_body": "moon",
+    "max_difference_excluding_moon_m": 0.01828049418729141
+   },
+   {
+    "days": 3652.5,
+    "max_difference_m": 1.8383870876460762,
+    "worst_body": "moon",
+    "max_difference_excluding_moon_m": 0.12091845265308548
+   }
+  ]
+ },
+ "verdict": "AGREE"
+}

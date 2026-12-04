@@ -45,6 +45,9 @@ EXPECTED_IMPORTS = {
     "array": {"core", "kinematics", "propagate"},
     "ledger": {"core", "source"},
     "target": {"core", "ledger"},
+    # Added 2026-11-23 (Sprint 15). Not yet in the manuscript's Methods table, which
+    # describes v0.1.1; add the row there when the paper next moves (HANDOVER.md).
+    "solarsystem": {"bodies", "core", "propagate", "source"},
 }
 
 
@@ -164,6 +167,7 @@ def test_module_graph_has_no_cycles_at_all() -> None:
         ("array", 3),
         ("ledger", 3),
         ("target", 4),
+        ("solarsystem", 3),
     ],
 )
 def test_documented_depth_is_what_the_imports_imply(package: str, depth: int) -> None:

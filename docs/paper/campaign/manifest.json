@@ -1,5 +1,5 @@
 {
-  "git_sha": "a10da671ab9d2bb7e363688071767d18de980da8",
+  "git_sha": "eaa907b8f49e354bdf851f2255209f2d40d2156d",
   "package_version": "0.1.0",
   "parameters": {
     "array": "8x8 planar, 1250.0 m spacing",
@@ -17,7 +17,7 @@
       "R2": "CONFIRMED",
       "R3": "CONFIRMED",
       "R4": "CONFIRMED",
-      "R5": "CONFIRMED WITH FLAGGED FINDING",
+      "R5": "CONFIRMED",
       "R6": "CONFIRMED",
       "R8": "CONFIRMED"
     },

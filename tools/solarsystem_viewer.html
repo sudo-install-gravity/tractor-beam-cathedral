@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tractor Beam Cathedral: solar system model</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1018; --panel:#121a26; --line:#273449; --ink:#e6ecf5; --dim:#93a3ba; --array:#5ec8ff; --target:#ff8a5c; --accent:#ffd166; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 "Segoe UI",system-ui,sans-serif; display:grid; grid-template-columns:minmax(0,1fr) 340px; height:100vh; }
+  #stage { position:relative; min-width:0; min-height:0; }
+  canvas { width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  #bar { position:absolute; left:16px; right:16px; bottom:14px; display:flex; gap:10px; align-items:center; background:rgba(18,26,38,.88); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  #bar input { flex:1; min-width:60px; accent-color:var(--accent); }
+  #date { font-variant-numeric:tabular-nums; min-width:7.2em; }
+  aside { background:var(--panel); border-left:1px solid var(--line); padding:18px; overflow-y:auto; }
+  h1 { font-size:17px; margin:0 0 2px; }
+  h2 { font-size:13px; margin:18px 0 6px; color:var(--dim); font-weight:600; }
+  p { margin:4px 0; color:var(--dim); font-size:13.5px; }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; }
+  button { font:inherit; font-size:13.5px; color:var(--ink); background:#1a2536; border:1px solid var(--line); border-radius:6px; padding:5px 10px; cursor:pointer; }
+  button[aria-pressed=true] { background:#22405c; border-color:var(--array); }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  dl { display:grid; grid-template-columns:1fr auto; gap:3px 12px; margin:0; font-size:13.5px; }
+  dt { color:var(--dim); } dd { margin:0; font-variant-numeric:tabular-nums; text-align:right; }
+  #gap { font-size:30px; font-weight:600; line-height:1.1; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .warn { color:#ffb4a0; }
+  @media (max-width:820px) { body { grid-template-columns:1fr; grid-template-rows:58vh auto; height:auto; } aside { border-left:0; border-top:1px solid var(--line); } #stage { height:58vh; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="Solar system view. Drag to rotate, scroll to zoom."></canvas>
+  <div id="bar">
+    <button id="play" aria-label="Play or pause">Play</button>
+    <input id="t" type="range" min="0" max="1" step="0.0002" value="0" aria-label="Date">
+    <span id="date"></span>
+  </div>
+</div>
+<aside>
+  <h1>Solar system and array</h1>
+  <p>JPL DE440 positions. The impactor is synthetic, not a real object. Planet dots are not to scale.</p>
+  <h2>Array site</h2>
+  <div class="seg" id="sites"></div>
+  <h2>Drive</h2>
+  <div class="seg" id="drives"></div>
+  <h2>View</h2>
+  <div class="seg" id="views"></div>
+  <h2>Time</h2>
+  <div class="seg" id="modes"></div>
+  <p id="modeNote"></p>
+  <h2>At this moment</h2>
+  <dl id="now"></dl>
+  <h2>Whole engagement, upper bound for this array</h2>
+  <div id="gap"></div>
+  <p id="gapNote"></p>
+  <dl id="whole"></dl>
+  <h2>Formation, uncontrolled</h2>
+  <dl id="form"></dl>
+</aside>
+<script>
+const D = /*DATA*/null;
+const C_AU_PER_HOUR = 299792458*3600/1.495978707e11;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const COL = {mercury:'#b7a99a',venus:'#e8c48a',earth:'#6fb1ff',mars:'#e2705a',jupiter:'#d9b48f',saturn:'#e6d39a',uranus:'#9fdfe0',neptune:'#6f8cff',pluto:'#b59f93',target:'#ff8a5c',array:'#5ec8ff'};
+const S = {site:'l4', drive:'100 kHz', u:0, play:false, scale:48, yaw:0.6, pitch:0.75, mode:'orbit', hours:0, focus:'sun'};
+const el = id => document.getElementById(id);
+function at(k, u) {
+  const x = u*(D.n-1), i = Math.min(D.n-2, Math.max(0, Math.floor(x))), f = x-i, a = D.tracks[k];
+  return [0,1,2].map(j => a[3*i+j]*(1-f) + a[3*(i+1)+j]*f);
+}
+const sub=(a,b)=>a.map((v,i)=>v-b[i]), len=a=>Math.hypot(...a), add=(a,b,s=1)=>a.map((v,i)=>v+s*b[i]);
+let W=0,H=0;
+function size(){ const r=cv.getBoundingClientRect(), d=devicePixelRatio||1; W=r.width; H=r.height; cv.width=W*d; cv.height=H*d; g.setTransform(d,0,0,d,0,0); }
+function center(){ return S.focus==='array' ? at(S.site,S.u) : S.focus==='target' ? at('target',S.u) : [0,0,0]; }
+function proj(p, c){ const q=sub(p,c), cy=Math.cos(S.yaw), sy=Math.sin(S.yaw), cp=Math.cos(S.pitch), sp=Math.sin(S.pitch);
+  const x=cy*q[0]-sy*q[1], y=sy*q[0]+cy*q[1], k=Math.min(W,H)/2/S.scale; return [W/2+k*x, H/2-k*(y*sp+q[2]*cp)]; }
+function path(k, u0, u1, c, color, alpha, width){ g.beginPath(); const n=Math.max(2,Math.ceil((u1-u0)*(D.n-1))); const step=Math.max(1,Math.floor(n/1500));
+  for(let i=0;i<=n;i+=step){ const p=proj(at(k,u0+(u1-u0)*i/n),c); i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); }
+  g.globalAlpha=alpha; g.strokeStyle=color; g.lineWidth=width; g.stroke(); g.globalAlpha=1; }
+function dot(p,r,color,label,c){ const q=proj(p,c); if(q[0]<-50||q[0]>W+50||q[1]<-50||q[1]>H+50) return; g.beginPath(); g.arc(q[0],q[1],r,0,7); g.fillStyle=color; g.fill();
+  if(label){ g.fillStyle=color; g.font='13px Segoe UI,system-ui,sans-serif'; g.fillText(label,q[0]+r+5,q[1]+4); } }
+const PER={mercury:88,venus:225,earth:366,mars:687,jupiter:4333,saturn:10759,uranus:30687,neptune:60190,pluto:90560};
+function draw(){
+  g.clearRect(0,0,W,H); const c=center(), span=(D.n-1)*D.stepDays;
+  for(const b in PER){ const du=Math.min(1,PER[b]/span); const a=Math.max(0,Math.min(1-du,S.u-du/2)); path(b,a,Math.min(1,a+du),c,COL[b],.28,1); }
+  path('target',0,S.u||1e-6,c,COL.target,.9,1.8); path('target',S.u,1,c,COL.target,.28,1.2);
+  dot([0,0,0],5,'#ffe9a8','Sun',c);
+  for(const b in PER){ const p=at(b,S.u), near=len(p)<S.scale*0.08; dot(p,b==='jupiter'||b==='saturn'?4:3,COL[b],near?'':b[0].toUpperCase()+b.slice(1),c); }
+  const A=at(S.site,S.u), T=at('target',S.u), los=sub(T,A), r=len(los), n=los.map(v=>v/r), dr=D.sites[S.site].drives[S.drive];
+  // beam: true angular half-width (half the FWHM), or no cone when the array has no beam
+  if(dr.has_beam){ const half=Math.min(1.2,0.5*1.029/dr.aperture_over_wavelength); let e=[n[1],-n[0],0]; if(len(e)<1e-6) e=[1,0,0]; e=e.map(v=>v/len(e)); const f=[n[1]*e[2]-n[2]*e[1],n[2]*e[0]-n[0]*e[2],n[0]*e[1]-n[1]*e[0]];
+    const a=proj(A,c); g.globalAlpha=.16; g.fillStyle=COL.array; g.beginPath(); const R=r;
+    const pts=[]; for(let i=0;i<40;i++){ const th=i/40*2*Math.PI; pts.push(proj(add(add(add(A,n,R*Math.cos(half)),e,R*Math.sin(half)*Math.cos(th)),f,R*Math.sin(half)*Math.sin(th)),c)); }
+    pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); g.fill();
+    g.globalAlpha=.3; g.strokeStyle=COL.array; g.lineWidth=1; for(const i of [0,10,20,30]){ g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(pts[i][0],pts[i][1]); g.stroke(); } g.globalAlpha=1; }
+  const pa=proj(A,c), pt=proj(T,c); g.setLineDash([4,5]); g.strokeStyle='#5d7593'; g.lineWidth=1; g.beginPath(); g.moveTo(...pa); g.lineTo(...pt); g.stroke(); g.setLineDash([]);
+  if(S.mode==='wave'){ // pulses every 30 minutes, expanding at c
+    const k=Math.min(W,H)/2/S.scale; for(let h=S.hours%0.5; h<=S.hours; h+=0.5){ const R=h*C_AU_PER_HOUR; if(R>r*1.4) continue; g.globalAlpha=Math.max(.12,.75*(1-R/(r*1.4))); g.strokeStyle=COL.array; g.lineWidth=1.3; g.beginPath(); g.arc(pa[0],pa[1],Math.max(.1,R*k),0,7); g.stroke(); } g.globalAlpha=1; }
+  dot(A,5,COL.array,'Array',c); dot(T,4.5,COL.target,'Synthetic impactor',c);
+}
+const exp=(x,d=2)=>{ if(x===0) return '0'; const e=Math.floor(Math.log10(Math.abs(x))); const m=(x/10**e).toFixed(d); return (e>=-3&&e<5)?(+x.toPrecision(d+1)).toLocaleString('en-US'):`${m} × 10${String(e).split('').map(ch=>ch==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+ch]).join('')}`; };
+const rows=(id,a)=>{ el(id).innerHTML=a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join(''); };
+function jdDate(jd){ return new Date((jd-2440587.5)*864e5).toISOString().slice(0,10); }
+function panel(){
+  const jd=D.jd0+S.u*(D.jd1-D.jd0), A=at(S.site,S.u), T=at('target',S.u), r=len(sub(T,A)), st=D.sites[S.site], dr=st.drives[S.drive];
+  el('date').textContent=jdDate(jd); el('t').value=S.u;
+  const flux=dr.mean_flux_at_start_W_m2*(st.startRange/r)**2, force=flux*Math.PI*500**2/299792458, lt=r/C_AU_PER_HOUR;
+  const a=[['Array to impactor',r.toFixed(2)+' AU'],['Wave travel time',lt.toFixed(2)+' h'],['Impactor to Sun',len(T).toFixed(2)+' AU'],
+    ['Beam width (FWHM)',dr.has_beam?(1.029/dr.aperture_over_wavelength*180/Math.PI).toFixed(1)+'°':'no beam'],
+    ['Beam spot at impactor',dr.has_beam?(1.029/dr.aperture_over_wavelength*r).toFixed(2)+' AU':'fills the sky'],
+    ['Wave flux',exp(flux)+' W/m²'],['Push, upper bound',exp(force)+' N']];
+  if(S.mode==='wave') a.push(['Wave front now at',Math.min(S.hours*C_AU_PER_HOUR,999).toFixed(1)+' AU']);
+  rows('now',a);
+  el('gap').textContent=dr.decades_short.toFixed(1)+' decades short';
+  el('gapNote').textContent=`Deflection of ${exp(dr.upper_bound_encounter_displacement_m)} m at Earth, against ${exp(D.threat.required_miss_m/1e3,3)} km needed. Assumes the rock absorbs every wave that hits it; a real one absorbs essentially none. Bound is for this 64-element array only.${dr.grating_lobes?' Grating lobes not drawn.':''}`;
+  rows('whole',[['Element luminosity, each',exp(dr.element_luminosity_W)+' W'],['Peak sphere speed',dr.peak_beta.toFixed(4)+' c'],['Peak acceleration',exp(dr.peak_acceleration_m_s2)+' m/s²'],
+    ['Array gravity alone, target vs Earth',exp(st.gravity_tractor_at_range.encounter_plane_displacement_m)+' m'],['Planets radiate (all)',exp(D.gw,3)+' W']]);
+  const f=st.formation; const fd=f.by_drive[S.drive], ct=fd.unattended_hours_to_first_contact; rows('form',[['Self-gravity / solar tide, 10⁹ kg',exp(f.self_gravity_over_tide)],['Elements first touch after',ct===null?'no contact found':ct.toFixed(1)+' h'],['Thrust to hold each element',exp(fd.holding_thrust_per_element_N)+' N'],['Δv to hold, whole engagement',exp(fd.holding_delta_v_over_engagement_m_s)+' m/s']]);
+  el('modeNote').textContent=S.mode==='wave'?'Orbits frozen. Pulses leave every half hour and spread at light speed; only their timing is meaningful, not their brightness.':'Twenty years of approach. Drag to rotate, scroll to zoom.';
+}
+function seg(id, opts, key, after){ const box=el(id); box.innerHTML=''; for(const [v,l] of opts){ const b=document.createElement('button'); b.textContent=l; b.setAttribute('aria-pressed',S[key]===v); b.onclick=()=>{ S[key]=v; after&&after(v); seg(id,opts,key,after); render(); }; box.append(b); } }
+function render(){ draw(); panel(); }
+const VIEW={inner:[2.2,'sun'],belt:[7,'sun'],outer:[48,'sun'],array:[3,'array']}; S.view='outer';
+seg('sites',[['l4','Sun-Earth L4'],['outer','Outer, 40 AU']],'site');
+seg('drives',Object.keys(D.sites.l4.drives).map(k=>[k,k]),'drive');
+seg('views',[['inner','Inner planets'],['belt','To Jupiter'],['outer','Whole system'],['array','At array']],'view',v=>{[S.scale,S.focus]=VIEW[v];});
+seg('modes',[['orbit','Years'],['wave','Light speed']],'mode',()=>{S.hours=0;});
+el('t').oninput=e=>{ S.u=+e.target.value; render(); };
+el('play').onclick=()=>{ S.play=!S.play; el('play').textContent=S.play?'Pause':'Play'; };
+let drag=null; cv.onpointerdown=e=>{drag=[e.clientX,e.clientY]; cv.setPointerCapture(e.pointerId);};
+cv.onpointermove=e=>{ if(!drag) return; S.yaw+=(e.clientX-drag[0])*.006; S.pitch=Math.max(0,Math.min(Math.PI/2,S.pitch+(e.clientY-drag[1])*.006)); drag=[e.clientX,e.clientY]; draw(); };
+cv.onpointerup=()=>drag=null;
+cv.addEventListener('wheel',e=>{ e.preventDefault(); S.scale=Math.max(.05,Math.min(120,S.scale*Math.exp(e.deltaY*.001))); draw(); },{passive:false});
+let last=0; function tick(ts){ const dt=Math.min(.1,(ts-last)/1000); last=ts; if(S.play){ if(S.mode==='orbit'){ S.u=(S.u+dt/30)%1; } else { S.hours+=dt*.6; const r=len(sub(at('target',S.u),at(S.site,S.u))); if(S.hours*C_AU_PER_HOUR>r*1.5) S.hours=0; } render(); } requestAnimationFrame(tick); }
+new ResizeObserver(()=>{size();render();}).observe(el('stage')); size(); render(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -3,6 +3,24 @@
 All notable changes to this project are recorded here. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## [Unreleased]
+
+- **Solar-system model** (`gwtb.solarsystem`, Sprint 15): JPL DE440 planets, EIH (1PN) test-particle
+  dynamics, solar J2, frame dragging and 16 asteroid perturbers, validated against JPL Horizons,
+  NAIF CSPICE, REBOUND and DE440's own Mercury. Two array models, Sun-Earth L4 and 40 AU outer,
+  run by `tools/run_solarsystem_model.py`; interactive viewer in `docs/solarsystem/viewer.html`.
+- New dependency: `jplephem`. New data: JPL kernel excerpts in `data/kernels` (4.6 MB).
+- **Corrected (T-15.9): the emission gap is +5.23 to +29.25 decades, not −6.75 to +29.25.** The
+  "10⁹ kg, 1 km, 1 MHz" scoping row behind the negative end had rod tips moving at 10.5 c. It is
+  replaced by the strongest element obeying `v/c ≤ 0.1` and the long-wave limit at 1 MHz
+  (`strongest_physical_element`: 2.4×10⁷ kg osmium pair, 7.8×10⁴ W). R5 now reports CONFIRMED
+  with no vanished wall in the scoping set (a 2.4×10¹⁶ kg element at 1 kHz would still reach −6.77;
+  stated in R5, C-2 and PHYSICS §11.7), Fig. 7's coupling bar moves from 14.0 to 26.0 decades, and the campaign
+  raises on any superluminal configuration. Also corrected: the paper's ledger table paired R6's
+  achieved force with R5's gap. Changes numbers published in v0.1.1 (README, paper, Fig. 7).
+- **Findings not yet acted on:** `M_SUN` differs from its stated derivation by 2.6e-4 (T-15.10); bare `arXiv:1310.1528` citations
+  now resolve to a renumbered edition (ERR-004, T-15.8).
+
 ## [0.1.1] — 2026-08-16
 
 The release Zenodo actually archives — the GitHub–Zenodo integration was enabled after
@@ -55,7 +73,7 @@ scenario: 1 km asteroid at 40 AU, 8×8 phased array, 1250 m spacing.
 |---|---|---|
 | **Diffraction** | Yes | `D/λ ≥ 1.029 r/w`, ~6.2×10⁹ wavelengths for a 1 km spot at 40 AU, independent of frequency (B-3) |
 | **Coupling** | Yes | Radiative coupling is `(v/c)⁶`-suppressed relative to the near-zone gravity-tractor channel; measured 1.31×10⁻³¹ ratio decomposes exactly into mechanism × geometry (B-5) |
-| **Magnitude** | Yes | Emission gap ranges **−6.75 to +29.25 decades** across the scoping set (C-2, R5 campaign) — the negative end does not close the gap, since coupling and diffraction still bind at that same source |
+| **Magnitude** | Yes | Emission gap ranges **−6.75 to +29.25 decades** across the scoping set (C-2, R5 campaign) — the negative end does not close the gap, since coupling and diffraction still bind at that same source. ⚠️ *Superseded 2026-11-28: the −6.75 came from a superluminal source; now +5.23 to +29.25 (see Unreleased).* |
 | **Transducer** | **No, deliberately** | Conjecture C-1 — some mechanism converting stored energy to gravitational radiation at useful efficiency — is out of scope by project charter and is not modeled. Reported here as an explicit unaddressed wall, not a fabricated number |
 
 The best case found anywhere in the 432-cell deflection tradespace (`target/tradespace.py`,

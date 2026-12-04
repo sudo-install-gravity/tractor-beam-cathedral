@@ -422,8 +422,15 @@ def test_element_conserves_momentum_at_every_phase() -> None:
     for t in np.linspace(0.013, 0.97, 9) / el.frequency:
         m, x, v, a, j = el.kinematics(float(t))
         assert audit(m, a).is_conserving
-        for q in (x, v, j):
-            assert np.linalg.norm(m @ q) == 0.0
+        # Exact by construction: equal masses, mirror-image states. Checked
+        # elementwise, because `m @ q` goes through BLAS, and a fused
+        # multiply-add kernel (OpenBLAS on Linux CI) leaves a residual of
+        # ~1e-18 relative even when the true sum is exactly zero.
+        assert m[0] == m[1]
+        for q in (x, v, a, j):
+            assert np.array_equal(q[1], -q[0])
+            scale = float(np.abs(m) @ np.abs(q).sum(axis=1))
+            assert np.linalg.norm(m @ q) <= 4 * np.finfo(float).eps * scale
 
 
 def test_kinematics_are_consistent_derivatives() -> None:
